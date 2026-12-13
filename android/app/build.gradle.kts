@@ -18,7 +18,7 @@ if (keystorePropertiesFile.exists()) {
 
 extensions.configure<ApplicationExtension>("android") {
     namespace = "com.example.pennypilot"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

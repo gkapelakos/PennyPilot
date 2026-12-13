@@ -19,41 +19,64 @@ void callbackDispatcher() {
   });
 }
 
-void main() async {
+Future<void> _scheduleBackgroundTasks() async {
+  try {
+    await Workmanager().initialize(callbackDispatcher);
+    await Workmanager().registerPeriodicTask(
+      'subscription-intelligence',
+      'subscription-intelligence-task',
+      frequency: const Duration(hours: 12),
+    );
+  } catch (error) {
+    debugPrint('Background scheduling failed (${error.runtimeType})');
+  }
+}
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Workmanager
-  Workmanager().initialize(
-    callbackDispatcher,
-  );
+  var stage = 'opening the database';
+  try {
+    final isar = await DatabaseService().db;
+    stage = 'loading settings';
+    final prefs = await SharedPreferences.getInstance();
+    stage = 'starting services';
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        isarProvider.overrideWithValue(isar),
+      ],
+    );
+    await container.read(startupServiceProvider).initializeApp();
 
-  // Schedule background subscription analysis
-  Workmanager().registerPeriodicTask(
-    "subscription-intelligence",
-    "subscription-intelligence-task",
-    frequency: const Duration(hours: 12),
-  );
+    runApp(UncontrolledProviderScope(
+      container: container,
+      child: const PennyPilotApp(),
+    ));
+  } catch (error, stack) {
+    // Don't display exception messages that may contain private data.
+    debugPrint('Startup failed while $stage (${error.runtimeType})\n$stack');
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'PennyPilot had trouble $stage. Close the app and try again. '
+              'Avoid clearing storage or uninstalling, as this can erase your data.',
+            ),
+          ),
+        ),
+      ),
+    ));
+    return;
+  }
 
-  // Initialize Database
-  final dbService = DatabaseService();
-  final isar = await dbService.db;
-  final prefs = await SharedPreferences.getInstance();
-
-  final container = ProviderContainer(
-    overrides: [
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      isarProvider.overrideWithValue(isar),
-    ],
-  );
-
-  // Initialize all services (Merchant Rules, Categories, LLM, etc.)
-  await container.read(startupServiceProvider).initializeApp();
-
-  // Check for app updates at launch. Settings reuses the same in-flight result.
-  unawaited(UpdateService().checkForUpdates().then<void>((_) {}, onError: (Object _) {}));
-
-  runApp(UncontrolledProviderScope(
-    container: container,
-    child: const PennyPilotApp(),
-  ));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_scheduleBackgroundTasks());
+    unawaited(UpdateService().checkForUpdates().then<void>(
+      (_) {},
+      onError: (Object _) {},
+    ));
+  });
 }
