@@ -1,12 +1,12 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
 }
-
-import java.util.Properties
-import java.io.FileInputStream
 
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
@@ -51,7 +51,7 @@ android {
 
     buildTypes {
         release {
-            // If key.properties exists, use the release signing config, 
+            // If key.properties exists, use the release signing config,
             // otherwise fallback to debug signing for local testing.
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
