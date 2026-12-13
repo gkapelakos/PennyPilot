@@ -19,11 +19,20 @@ class UpdateInfo {
 }
 
 class UpdateService {
+  static Future<UpdateInfo>? _cachedCheck;
+
   static final Uri _releasesUri = Uri.parse(
     'https://api.github.com/repos/gkapelakos/PennyPilot/releases?per_page=20',
   );
 
-  Future<UpdateInfo> checkForUpdates() async {
+  Future<UpdateInfo> checkForUpdates() {
+    return _cachedCheck ??= _fetchLatestRelease().catchError((Object error) {
+      _cachedCheck = null;
+      throw error;
+    });
+  }
+
+  Future<UpdateInfo> _fetchLatestRelease() async {
     final packageInfo = await PackageInfo.fromPlatform();
     final current = Version.parse(packageInfo.version);
 
