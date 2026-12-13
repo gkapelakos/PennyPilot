@@ -14,6 +14,7 @@ import 'package:pennypilot/src/services/auth_service.dart';
 import 'package:pennypilot/src/presentation/screens/settings/manage_accounts_screen.dart';
 import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:pennypilot/src/services/update_service.dart';
 import 'package:pennypilot/src/localization/generated/app_localizations.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,87 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final UpdateService _updateService = UpdateService();
+  UpdateInfo? _updateInfo;
+  String _appVersion = '...';
+  bool _checkingForUpdates = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkForUpdates();
+  }
+
+  Future<void> _checkForUpdates() async {
+    try {
+      final result = await _updateService.checkForUpdates();
+      if (!mounted) return;
+      setState(() {
+        _updateInfo = result;
+        _appVersion = result.currentVersion;
+        _checkingForUpdates = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _checkingForUpdates = false);
+    }
+  }
+
+  Future<void> _showVersionDetails() async {
+    if (_checkingForUpdates) return;
+    if (_updateInfo == null) {
+      await _checkForUpdates();
+    }
+    if (!mounted) return;
+
+    final update = _updateInfo;
+    if (update == null || !update.updateAvailable) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('PennyPilot is up to date'),
+          content: Text('Version $_appVersion is currently installed.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Update available'),
+        content: Text(
+          'PennyPilot ${update.latestVersion} is available. '
+          'You are running ${update.currentVersion}. '
+          'Your financial data stays on this device when the update is '
+          'installed over the existing app.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Later'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await launchUrl(
+                Uri.parse(update.releaseUrl),
+                mode: LaunchMode.externalApplication,
+              );
+            },
+            child: const Text('View update'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final connectedEmails =
@@ -181,11 +263,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.info_outline),
                     title: Text(l10n.aboutPennyPilot),
-                    subtitle: const Text('alpha.2.2'),
-                    onTap: () => launchUrl(
-                      Uri.parse('https://github.com/Its-Juice/PennyPilot'),
-                      mode: LaunchMode.externalApplication,
+                    subtitle: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_appVersion),
+                        if (_updateInfo?.updateAvailable == true) ...[
+                          const SizedBox(width: 8),
+                          Tooltip(
+                            message: 'Update available',
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.error,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (_checkingForUpdates) ...[
+                          const SizedBox(width: 8),
+                          const SizedBox(
+                            width: 12,
+                            height: 12,
+                            child: CircularProgressIndicator(strokeWidth: 1.5),
+                          ),
+                        ],
+                      ],
                     ),
+                    onTap: _showVersionDetails,
                   ),
                 ),
                 const SizedBox(height: 48),
