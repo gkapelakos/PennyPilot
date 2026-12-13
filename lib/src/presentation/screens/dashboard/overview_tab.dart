@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pennypilot/src/presentation/providers/transactions_provider.dart';
+import 'package:pennypilot/src/presentation/providers/ledger_provider.dart';
 import 'package:pennypilot/src/presentation/providers/subscriptions_provider.dart';
 import 'package:pennypilot/src/presentation/widgets/transaction_shimmer.dart';
 import 'package:pennypilot/src/presentation/widgets/categories_scroller.dart';
 import 'package:pennypilot/src/presentation/widgets/safe_to_spend.dart';
 import 'package:pennypilot/src/presentation/widgets/spending_pulse_chart.dart';
 import 'package:pennypilot/src/presentation/widgets/spending_summary_card.dart';
-import 'package:pennypilot/src/presentation/widgets/category_pie_chart.dart';
+import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
 import 'package:pennypilot/src/localization/generated/app_localizations.dart';
 import 'package:pennypilot/src/presentation/widgets/transaction_card.dart';
 import 'package:pennypilot/src/presentation/widgets/amount_display.dart';
@@ -20,28 +20,16 @@ class OverviewTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recentTransactionsAsync = ref.watch(recentTransactionsProvider);
-    final activeSubscriptionsAsync =
-        ref.watch(subscriptionsProvider); // Simplified for now
+    final ledger = ref.watch(ledgerProvider);
+    final activeSubscriptionsAsync = ref.watch(subscriptionsProvider);
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar.large(
-            expandedHeight: 116,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                _getGreeting(context),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              titlePadding:
-                  const EdgeInsetsDirectional.only(start: 16, bottom: 16),
-            ),
+          SliverAppBar(
+            title: Text(l10n.overview),
             actions: [
               if (isDemoMode)
                 Padding(
@@ -61,54 +49,43 @@ class OverviewTab extends ConsumerWidget {
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 const SizedBox(height: 8),
-                const SpendingSummaryCard(),
-                const SizedBox(height: 16),
-                const SafeToSpend(),
-
-                const SizedBox(height: 28),
-                _sectionHeader(context, l10n.spendingByCategory),
-                const SizedBox(height: 16),
-                const CategoryPieChart(),
-                const SizedBox(height: 20),
-                const CategoriesScroller(),
-
-                const SizedBox(height: 40),
-                _sectionHeader(context, l10n.spendingPulse),
-                const SizedBox(height: 16),
-                const SpendingPulseChart(),
-
-                const SizedBox(height: 40),
-                _sectionHeader(
-                  context,
-                  l10n.recentTransactions,
-                  trailing: TextButton(
-                    onPressed: () => context.go('/transactions'),
-                    child: Text(l10n.viewAll),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                recentTransactionsAsync.when(
-                  data: (transactions) {
-                    if (transactions.isEmpty) {
-                      return _buildEmptyTransactions(context);
-                    }
-                    final displayTransactions = transactions.take(3).toList();
+                ledger.when(
+                  data: (entries) {
+                    final range = calendarMonth(DateTime.now());
+                    final month = selectEntries(entries, range: range);
                     return Column(
-                      children: displayTransactions
-                          .map<Widget>((t) => TransactionCard(
-                                transaction: t,
-                                expandable: false,
-                                showConfidence: false,
-                                onTap: () => context.go('/transactions'),
-                              ))
-                          .toList(),
-                    );
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SpendingSummaryCard(
+                              entries: month,
+                              period: MaterialLocalizations.of(context)
+                                  .formatMonthYear(range.start),
+                              fallbackCurrency:
+                                  ref.watch(appStateProvider).currencyCode),
+                          const SizedBox(height: 12),
+                          const SafeToSpend(),
+                          const SizedBox(height: 18),
+                          _sectionHeader(context, l10n.recentTransactions,
+                              trailing: TextButton(
+                                  onPressed: () => context.go('/transactions'),
+                                  child: Text(l10n.viewAll))),
+                          if (entries.isEmpty)
+                            const Center(child: AddEntryButton()),
+                          for (final entry in entries.take(3))
+                            TransactionCard(entry: entry),
+                          CategoryBreakdown(entries: month, range: range),
+                          if (entries.isNotEmpty) ...[
+                            const SizedBox(height: 28),
+                            _sectionHeader(context,
+                                '${l10n.spendingPulse} · ${ref.watch(appStateProvider).currencyCode}'),
+                            const SizedBox(height: 8),
+                            const SpendingPulseChart(),
+                          ],
+                        ]);
                   },
                   loading: () => const TransactionShimmer(),
-                  error: (e, s) =>
-                      Text(l10n.errorLoadingTransactions(e.toString())),
+                  error: (_, __) => Text(l10n.failedToLoad),
                 ),
-
                 const SizedBox(height: 40),
                 _sectionHeader(
                   context,
@@ -176,15 +153,6 @@ class OverviewTab extends ConsumerWidget {
     );
   }
 
-  String _getGreeting(BuildContext context) {
-    final hour = DateTime.now().hour;
-    if (hour < 5) return 'Good evening';
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    if (hour < 21) return 'Good evening';
-    return 'Good evening';
-  }
-
   Widget _sectionHeader(BuildContext context, String title,
       {Widget? trailing}) {
     final theme = Theme.of(context);
@@ -247,64 +215,6 @@ class OverviewTab extends ConsumerWidget {
             Text(message,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyTransactions(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant.withAlpha(51)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer
-                    .withAlpha(51),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.email_outlined,
-                size: 32,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.noTransactionsYet,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.connectEmailDescription,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                context.push('/connect-email');
-              },
-              icon: const Icon(Icons.email),
-              label: Text(l10n.connectEmail),
-            ),
           ],
         ),
       ),

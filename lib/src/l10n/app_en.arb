@@ -1,4 +1,7 @@
 {
+  "safeToday": "Safe to spend today",
+  "budgetLeft": "Budget left",
+  "ledgerSearch": "Merchant, category, notes or amount",
   "@@locale": "en",
   "appName": "PennyPilot",
   "demo": "DEMO",

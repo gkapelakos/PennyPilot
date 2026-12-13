@@ -9,6 +9,15 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get safeToday => 'Disponible aujourd’hui';
+
+  @override
+  String get budgetLeft => 'Budget restant';
+
+  @override
+  String get ledgerSearch => 'Commerce, catégorie, notes ou montant';
+
+  @override
   String get appName => 'PennyPilot';
 
   @override

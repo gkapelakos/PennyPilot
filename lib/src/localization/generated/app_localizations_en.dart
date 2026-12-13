@@ -9,6 +9,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get safeToday => 'Safe to spend today';
+
+  @override
+  String get budgetLeft => 'Budget left';
+
+  @override
+  String get ledgerSearch => 'Merchant, category, notes or amount';
+
+  @override
   String get appName => 'PennyPilot';
 
   @override
