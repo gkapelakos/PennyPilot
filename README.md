@@ -51,3 +51,35 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 ## License
 
 MIT — see [LICENSE](LICENSE)
+
+## Android updates and data preservation
+
+Android updates are installed over the existing PennyPilot package. Keep the
+application ID (`com.example.pennypilot`) and the same release-signing key for
+every release, and always increase the Android version code. The app stores its
+Isar database inside its private application data directory; a normal in-place
+APK update does not clear that directory.
+
+### One-time GitHub release signing setup
+
+Create an Android upload keystore and store these repository Actions secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: base64-encoded keystore file
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+- Existing `SECRETS_DART` and `GOOGLE_SERVICES_JSON`
+
+Never commit the keystore or passwords. Back up the keystore securely; losing
+it prevents publishing compatible updates. Create a Git tag matching the
+version in `pubspec.yaml` (without the build suffix), for example
+`v2.0.0-alpha.2.3`. The Android Release workflow builds a signed APK and
+attaches it to a GitHub Release. Users can open that release from Settings and
+install the APK over the existing app.
+
+**Important migration note:** previous CI APKs were signed with the runner's
+temporary debug key because no persistent release keystore was configured.
+Android will reject an APK signed with a different key as an update. Devices
+currently running one of those APKs may require a one-time uninstall/reinstall
+to move to the persistent release key. After that migration, future updates
+will install in place and preserve app data.
