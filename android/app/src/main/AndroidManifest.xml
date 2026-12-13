@@ -1,9 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Isar 3.1 ships a 4 KB-aligned libisar.so. Request Android 16 compatibility mode. -->
     <application
         android:label="pennypilot"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
+        android:pageSizeCompat="enabled"
         android:extractNativeLibs="false">
         <activity
             android:name=".MainActivity"
