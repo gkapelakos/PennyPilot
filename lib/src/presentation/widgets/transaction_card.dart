@@ -66,10 +66,10 @@ class _TransactionCardState extends State<TransactionCard>
     final isIncome = widget.transaction.kind == 0; // 0: income, 1: expense
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withValues(alpha: 0.05),
@@ -89,7 +89,7 @@ class _TransactionCardState extends State<TransactionCard>
                   : null),
           borderRadius: BorderRadius.circular(24),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,11 +169,11 @@ class _TransactionCardState extends State<TransactionCard>
     ).toColor();
 
     return Container(
-      width: 48,
-      height: 48,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: baseColor.withValues(alpha: 0.2), // Semi-transparent pastel
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: baseColor.withValues(alpha: 0.4)),
       ),
       child: Icon(
@@ -195,7 +195,7 @@ class _TransactionCardState extends State<TransactionCard>
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color:
-                isIncome ? Colors.green.shade600 : theme.colorScheme.onSurface,
+                isIncome ? theme.colorScheme.tertiary : theme.colorScheme.onSurface,
           ),
         ),
         if (widget.showConfidence)
