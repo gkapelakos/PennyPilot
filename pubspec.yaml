@@ -1,7 +1,7 @@
 name: pennypilot
 description: A local-first personal finance tracker.
 publish_to: 'none'
-version: 2.0.0-alpha.2.2+4
+version: 2.0.0-alpha.2.3+5
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -38,6 +38,8 @@ dependencies:
   url_launcher: any
   googleapis_auth: any
   http: ^1.1.0
+  package_info_plus: ^8.3.1
+  pub_semver: ^2.1.4
   cryptography: any
   receipt_recognition: ^0.2.8
   tflite_flutter: ^0.11.0
