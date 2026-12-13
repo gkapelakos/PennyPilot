@@ -30,7 +30,7 @@ class OverviewTab extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.large(
-            expandedHeight: 140,
+            expandedHeight: 116,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
                 _getGreeting(context),
@@ -65,7 +65,7 @@ class OverviewTab extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const SafeToSpend(),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 28),
                 _sectionHeader(context, l10n.spendingByCategory),
                 const SizedBox(height: 16),
                 const CategoryPieChart(),
@@ -178,40 +178,33 @@ class OverviewTab extends ConsumerWidget {
 
   String _getGreeting(BuildContext context) {
     final hour = DateTime.now().hour;
-    if (hour < 5) return 'Late Night Pilot 🌙';
-    if (hour < 12) return 'Good Morning ☀️';
-    if (hour < 17) return 'Good Afternoon 🌤️';
-    if (hour < 21) return 'Good Evening 🌙';
-    return 'Night Owl 🦉';
+    if (hour < 5) return 'Good evening';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    if (hour < 21) return 'Good evening';
+    return 'Good evening';
   }
 
   Widget _sectionHeader(BuildContext context, String title,
       {Widget? trailing}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 4,
-              height: 24,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(2),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.35,
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-            ),
-          ],
-        ),
-        if (trailing != null) trailing,
-      ],
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
     );
   }
 
