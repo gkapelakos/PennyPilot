@@ -1,6 +1,8 @@
 name: 7MB APK CI/CD
-on: 
+on:
   push:
+    branches: [ "main" ]
+  pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 
