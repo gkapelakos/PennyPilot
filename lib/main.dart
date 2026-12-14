@@ -10,14 +10,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pennypilot/src/services/update_service.dart';
 
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) {
-    // Background task handling placeholder
-    debugPrint("Native called background task: $task");
-    return Future.value(true);
-  });
-}
+import 'src/services/subscription_background_service.dart';
 
 Future<void> _scheduleBackgroundTasks() async {
   try {
@@ -35,11 +28,13 @@ Future<void> _scheduleBackgroundTasks() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  bool localOnly = false;
   var stage = 'opening the database';
   try {
     final isar = await DatabaseService().db;
     stage = 'loading settings';
     final prefs = await SharedPreferences.getInstance();
+    localOnly = prefs.getBool('isLocalOnlyMode') ?? false;
     stage = 'starting services';
     final container = ProviderContainer(
       overrides: [
@@ -74,9 +69,10 @@ Future<void> main() async {
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(_scheduleBackgroundTasks());
+    if (localOnly) return;
     unawaited(UpdateService().checkForUpdates().then<void>(
-      (_) {},
-      onError: (Object _) {},
-    ));
+          (_) {},
+          onError: (Object _) {},
+        ));
   });
 }

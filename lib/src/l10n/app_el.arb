@@ -1,4 +1,6 @@
 {
+  "monthlyBudget": "Μηνιαίος προϋπολογισμός",
+  "suggestedCategory": "Προτεινόμενη κατηγορία",
   "welcomeHeading": "Πού πηγαίνουν τα χρήματά σου;",
   "welcomeBody": "Παρακολούθησε έξοδα και συνδρομές στη συσκευή σου, χωρίς λογαριασμό.",
   "homeLabel": "Αρχική",
@@ -62,7 +64,7 @@
   "biometricLockAvailableSubtitle": "Απαιτείται ταυτοποίηση για άνοιγμα της εφαρμογής",
   "biometricLockUnavailableSubtitle": "Τα βιομετρικά δεν είναι διαθέσιμα σε αυτήν τη συσκευή",
   "localOnlyMode": "Λειτουργία μόνο τοπικά",
-  "localOnlyModeSubtitle": "Απενεργοποιεί όλες τις εξωτερικές συνδέσεις εκτός από την πιστοποίηση OAuth.",
+  "localOnlyModeSubtitle": "Παύση email, ισοτιμιών και ελέγχων για ενημερώσεις.",
   "dataManagementSection": "Διαχείριση δεδομένων",
   "exportCsv": "Εξαγωγή CSV",
   "exportCsvSubtitle": "Άνοιγμα συναλλαγών σε Excel ή Google Sheets",

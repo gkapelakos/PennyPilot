@@ -563,9 +563,9 @@ class SubscriptionDetailsScreen extends ConsumerWidget {
                             debugPrint('Edit subscription failed: $e');
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content:
-                                        Text('Fixed-safe: ${e.toString()}')),
+                                const SnackBar(
+                                    content: Text(
+                                        'Could not save your changes. Please try again.')),
                               );
                             }
                           } finally {
@@ -635,8 +635,9 @@ class SubscriptionDetailsScreen extends ConsumerWidget {
                           debugPrint('Cancel subscription failed: $e');
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content: Text('Fixed-safe: ${e.toString()}')),
+                              const SnackBar(
+                                  content: Text(
+                                      'Could not save your changes. Please try again.')),
                             );
                           }
                         } finally {
@@ -712,8 +713,9 @@ class SubscriptionDetailsScreen extends ConsumerWidget {
                           debugPrint('Save note failed: $e');
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content: Text('Fixed-safe: ${e.toString()}')),
+                              const SnackBar(
+                                  content: Text(
+                                      'Could not save your changes. Please try again.')),
                             );
                           }
                         } finally {

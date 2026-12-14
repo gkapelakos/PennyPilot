@@ -99,6 +99,18 @@ abstract class AppLocalizations {
     Locale('fr')
   ];
 
+  /// No description provided for @monthlyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get monthlyBudget;
+
+  /// No description provided for @suggestedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested category'**
+  String get suggestedCategory;
+
   /// No description provided for @welcomeHeading.
   ///
   /// In en, this message translates to:
@@ -474,7 +486,7 @@ abstract class AppLocalizations {
   /// No description provided for @localOnlyModeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Disable all external connections except for OAuth authentication.'**
+  /// **'Pause email, exchange rates and update checks.'**
   String get localOnlyModeSubtitle;
 
   /// No description provided for @dataManagementSection.

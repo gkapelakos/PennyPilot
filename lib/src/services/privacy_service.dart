@@ -39,8 +39,6 @@ class PrivacyService {
   }
 
   Future<bool> authenticate() async {
-    if (!isBiometricEnabled) return true;
-
     try {
       return await _auth.authenticate(
         localizedReason: 'Please authenticate to access PennyPilot',

@@ -65,6 +65,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       subscriptionsProvider.overrideWith((_) => Stream.value([bill])),
+      merchantRulesProvider.overrideWith((_) => Stream.value([])),
       categoriesProvider.overrideWith((_) => Stream.value([])),
       exchangeRatesProvider
           .overrideWith((_) async => throw Exception('offline')),
@@ -105,6 +106,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Save Transaction').hitTestable(), findsOneWidget);
     expect(find.text('10,40'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Merchant suggestions follow typing until a category is picked',
+      (tester) async {
+    await open(tester, width: 320);
+    await tester.tap(find.text('Add Entry'));
+    await tester.pumpAndSettle();
+    final merchant = find.byType(TextFormField).at(1);
+    await tester.enterText(merchant, 'netFLIX');
+    await tester.pumpAndSettle();
+    expect(find.text('Entertainment & Subscriptions'), findsOneWidget);
+    await tester.enterText(merchant, 'Uber');
+    await tester.pumpAndSettle();
+    expect(find.text('Transportation'), findsOneWidget);
+    await tester.tap(find.text('Transportation'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_rounded), findsWidgets);
+    await tester.enterText(find.byType(TextField).last, 'shop');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Shopping'));
+    await tester.pumpAndSettle();
+    await tester.enterText(merchant, 'Uber Eats');
+    await tester.pumpAndSettle();
+    expect(find.text('Shopping'), findsOneWidget);
+    expect(find.text('Suggested category'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Insights excludes income and drills down to one spending day',

@@ -9,6 +9,12 @@ class AppLocalizationsEl extends AppLocalizations {
   AppLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
+  String get monthlyBudget => 'Μηνιαίος προϋπολογισμός';
+
+  @override
+  String get suggestedCategory => 'Προτεινόμενη κατηγορία';
+
+  @override
   String get welcomeHeading => 'Πού πηγαίνουν τα χρήματά σου;';
 
   @override
@@ -218,7 +224,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get localOnlyModeSubtitle =>
-      'Απενεργοποιεί όλες τις εξωτερικές συνδέσεις εκτός από την πιστοποίηση OAuth.';
+      'Παύση email, ισοτιμιών και ελέγχων για ενημερώσεις.';
 
   @override
   String get dataManagementSection => 'Διαχείριση δεδομένων';

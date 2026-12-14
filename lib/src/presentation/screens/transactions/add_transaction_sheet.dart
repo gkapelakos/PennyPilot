@@ -1,4 +1,5 @@
-import '../../../data/models/category_model.dart';
+import '../../widgets/merchant_category.dart';
+import '../../widgets/choice_field.dart';
 import '../../../core/parse_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,13 +43,13 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
     super.dispose();
   }
 
-  Future<void> save(Map<String, int> categories, double? rate) async {
+  Future<void> save(
+      Map<String, int> categories, String name, double? rate) async {
     if (busy || !form.currentState!.validate()) return;
     final value = parseAmount(amount.text)!;
     final preferred = ref.read(appStateProvider).currencyCode;
     final converting = convert && rate != null;
     final l = AppLocalizations.of(context)!;
-    final name = category ?? l.other;
     final entry = TransactionModel()
       ..kind = income ? TransactionKind.income : TransactionKind.expense
       ..origin = TransactionOrigin.manual
@@ -71,7 +72,13 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
     });
     try {
       final db = ref.read(isarProvider);
-      await db.writeTxn(() => db.transactionModels.put(entry));
+      final service = ref.read(categorizationServiceProvider);
+      await db.writeTxn(() async {
+        await db.transactionModels.put(entry);
+        if (!income && category != null && entry.categoryId != null) {
+          await service.rememberCategory(entry.merchantName, entry.categoryId!);
+        }
+      });
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -92,29 +99,9 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final preferred = ref.watch(appStateProvider).currencyCode;
-    final categories = <String, int>{
-      for (final c in ref.watch(categoriesProvider).valueOrNull ??
-          const <CategoryModel>[])
-        if (c.isActive) c.name: c.id
-    };
-    final names = <String>{
-      if (income) ...[
-        'Salary',
-        'Freelance',
-        'Investments',
-        'Refunds',
-        'Gifts'
-      ] else ...[
-        ...categories.keys,
-        'Food & Dining',
-        'Shopping',
-        'Transportation',
-        'Housing',
-        'Travel'
-      ],
-      l.other,
-      if (category != null) category!,
-    };
+    final book = MerchantCategories(ref);
+    final suggestion = income ? null : book.suggest(merchant.text);
+    final current = category ?? suggestion ?? l.other;
     final rates = ref.watch(exchangeRatesProvider).valueOrNull ?? {};
     final codes = {
       preferred,
@@ -198,33 +185,21 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                                           const SizedBox(width: 10),
                                           SizedBox(
                                               width: 104,
-                                              child: Semantics(
+                                              child: ChoiceField<String>(
                                                   label: l.selectCurrency,
-                                                  child: DropdownButtonFormField<
-                                                          String>(
-                                                      menuMaxHeight: 300,
-                                                      isExpanded: true,
-                                                      initialValue: currency,
-                                                      decoration:
-                                                          const InputDecoration(
-                                                              contentPadding:
-                                                                  EdgeInsets.symmetric(
-                                                                      horizontal:
-                                                                          10,
-                                                                      vertical:
-                                                                          20)),
-                                                      items: [
-                                                        for (final code
-                                                            in codes)
-                                                          DropdownMenuItem(
-                                                              value: code,
-                                                              child: Text(code))
-                                                      ],
-                                                      onChanged: (v) =>
-                                                          setState(() {
-                                                            currency = v!;
-                                                            convert = false;
-                                                          })))),
+                                                  compact: true,
+                                                  value: currency,
+                                                  options: {
+                                                    for (final code in codes)
+                                                      code: code
+                                                  },
+                                                  description:
+                                                      currencyDescription,
+                                                  onChanged: (v) =>
+                                                      setState(() {
+                                                        currency = v;
+                                                        convert = false;
+                                                      }))),
                                         ]),
                                     if (currency != preferred)
                                       if (rate != null && value != null)
@@ -246,6 +221,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                                     const SizedBox(height: 16),
                                     TextFormField(
                                         controller: merchant,
+                                        onChanged: (_) => setState(() {}),
                                         decoration: InputDecoration(
                                             labelText: income
                                                 ? l.source
@@ -261,25 +237,14 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                                                     : l.pleaseEnterMerchant)
                                                 : null),
                                     const SizedBox(height: 16),
-                                    DropdownButtonFormField<String>(
-                                        key: ValueKey(income),
-                                        isExpanded: true,
-                                        initialValue: category ?? l.other,
-                                        menuMaxHeight: 340,
-                                        decoration: InputDecoration(
-                                            labelText: l.category,
-                                            prefixIcon: const Icon(
-                                                Icons.category_outlined)),
-                                        items: [
-                                          for (final name in names)
-                                            DropdownMenuItem(
-                                                value: name,
-                                                child: Text(name,
-                                                    overflow:
-                                                        TextOverflow.ellipsis))
-                                        ],
-                                        onChanged: (c) =>
-                                            setState(() => category = c)),
+                                    CategoryField(
+                                        current: current,
+                                        choices: book.choices(l.other,
+                                            income: income, current: current),
+                                        suggested: category == null &&
+                                            suggestion != null,
+                                        onChanged: (value) =>
+                                            setState(() => category = value)),
                                     ListTile(
                                         contentPadding: EdgeInsets.zero,
                                         leading: const Icon(
@@ -319,7 +284,8 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                         Text(l.entryFailed,
                             style: TextStyle(color: theme.colorScheme.error)),
                       FilledButton(
-                          onPressed: busy ? null : () => save(categories, rate),
+                          onPressed:
+                              busy ? null : () => save(book.ids, current, rate),
                           child: Text(l.saveTransaction)),
                     ]))));
   }

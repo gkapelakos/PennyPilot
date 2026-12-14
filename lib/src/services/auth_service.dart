@@ -1,98 +1,215 @@
-import 'package:local_auth/local_auth.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:logging/logging.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:http/http.dart' as http;
 
-part 'auth_service.g.dart';
+import '../presentation/providers/privacy_provider.dart';
+import '../config/google_oauth_config.dart';
+import 'mail_sources.dart';
+import 'secure_storage_service.dart';
 
-@riverpod
-class AuthService extends _$AuthService {
-  final _auth = LocalAuthentication();
-  final _log = Logger('AuthService');
-  final _googleSignIn = GoogleSignIn(
-    scopes: [
-      'email',
-      'https://www.googleapis.com/auth/gmail.readonly',
-    ],
-  );
+final authServiceProvider =
+    AsyncNotifierProvider<AuthService, List<MailAccount>>(AuthService.new);
+const outlookClientId = String.fromEnvironment('OUTLOOK_CLIENT_ID');
+const _redirect = 'com.example.pennypilot:/oauthredirect';
+const _microsoft = AuthorizationServiceConfiguration(
+    authorizationEndpoint:
+        'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+    tokenEndpoint:
+        'https://login.microsoftonline.com/common/oauth2/v2.0/token');
+const _scopes = [
+  'offline_access',
+  'https://graph.microsoft.com/User.Read',
+  'https://graph.microsoft.com/Mail.Read'
+];
+
+class AuthService extends AsyncNotifier<List<MailAccount>> {
+  final _google = GoogleSignIn(scopes: GoogleOAuthConfig.gmailReadOnlyScopes);
+  final _appAuth = const FlutterAppAuth();
+  SecureStorageService get _storage =>
+      ref.read(secureStorageServiceProvider.notifier);
+  String _key(MailProvider provider) => 'mail.v1.${provider.name}';
+  static const _reconnect =
+      MailFailure('Sign in again to restore mail access.');
 
   @override
-  bool build() =>
-      false; // This state represents if the user is currently "unlocked" via biometrics
-
-  // --- Biometric Auth ---
-
-  Future<bool> isBiometricAvailable() async {
-    final bool canAuthenticateWithBiometrics = await _auth.canCheckBiometrics;
-    final bool canAuthenticate =
-        canAuthenticateWithBiometrics || await _auth.isDeviceSupported();
-    return canAuthenticate;
+  Future<List<MailAccount>> build() async {
+    final result = <MailAccount>[];
+    for (final provider in MailProvider.values) {
+      final record = await _storage.readJson(_key(provider));
+      if (record != null) {
+        result.add(MailAccount(provider, record['address'],
+            DateTime.tryParse(record['sync'] ?? '')));
+      }
+    }
+    return result;
   }
 
-  Future<bool> authenticate() async {
+  Future<List<MailAccount>> accounts() => future;
+  void _checkOnline() {
+    if (ref.read(privacyServiceProvider).isLocalOnlyMode) {
+      throw const MailFailure('Email is paused in local-only mode.');
+    }
+  }
+
+  Future<void> _save(MailAccount account, {String? secret}) async {
+    _checkOnline();
+    final list = await future;
+    await _storage.writeJson(_key(account.provider), {
+      'address': account.address,
+      'sync': account.lastSync?.toIso8601String(),
+      if (secret != null) 'secret': secret,
+    });
+    state = AsyncData(
+        [...list.where((item) => item.provider != account.provider), account]);
+  }
+
+  Future<String?> _secret(MailAccount account) async {
+    final record = await _storage.readJson(_key(account.provider));
+    if (record?['address'] != account.address) throw _reconnect;
+    return record?['secret'] as String?;
+  }
+
+  Future<void> synced(MailAccount account) async {
+    final secret = await _secret(account);
+    await _save(MailAccount(account.provider, account.address, DateTime.now()),
+        secret: secret);
+  }
+
+  MailApi _gmail(GoogleSignInAccount user) =>
+      MailApi(MailProvider.gmail, (refresh) async {
+        _checkOnline();
+        if (refresh) await user.clearAuthCache();
+        return (await user.authentication).accessToken ?? (throw _reconnect);
+      });
+
+  Future<bool> connect(MailProvider provider,
+      {String email = '', String password = ''}) async {
+    _checkOnline();
+    await future;
     try {
-      final bool didAuthenticate = await _auth.authenticate(
-        localizedReason: 'Please authenticate to unlock PennyPilot',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false,
-        ),
-      );
-      state = didAuthenticate;
-      return didAuthenticate;
-    } catch (e) {
-      _log.severe('Error during authentication', e);
+      switch (provider) {
+        case MailProvider.gmail:
+          final user = await _google.signIn();
+          if (user == null) return false;
+          final api = _gmail(user);
+          try {
+            await api.profile();
+            await _save(MailAccount(provider, user.email));
+          } finally {
+            api.close();
+          }
+        case MailProvider.outlook:
+          if (outlookClientId.isEmpty) {
+            throw const MailFailure('Outlook is unavailable in this build.');
+          }
+          final response = await _appAuth.authorizeAndExchangeCode(
+              AuthorizationTokenRequest(outlookClientId, _redirect,
+                  serviceConfiguration: _microsoft,
+                  scopes: _scopes,
+                  promptValues: ['select_account']));
+          final api = MailApi(provider,
+              (_) async => response.accessToken ?? (throw _reconnect));
+          try {
+            final address = await api.profile();
+            await _save(MailAccount(provider, address),
+                secret: response.refreshToken ?? (throw _reconnect));
+          } finally {
+            api.close();
+          }
+        case MailProvider.icloud:
+          final mailbox = AppleMailbox();
+          try {
+            await mailbox.open(email, password);
+            await _save(MailAccount(provider, email), secret: password);
+          } finally {
+            await mailbox.close();
+          }
+      }
+      return true;
+    } on FlutterAppAuthUserCancelledException {
       return false;
+    } on PlatformException catch (e) {
+      if (e.code == 'sign_in_canceled') return false;
+      if (provider == MailProvider.gmail &&
+          e.message?.contains('10:') == true) {
+        throw const MailFailure(
+            'Google sign-in is unavailable for this Android signing key.');
+      }
+      throw MailFailure(
+          '${provider.label} sign-in failed. Check your connection and account permissions.');
     }
   }
 
-  void logout() {
-    state = false;
-  }
-
-  // --- External Account Auth (Email/Google) ---
-
-  List<String> get connectedEmails {
-    // This should ideally come from local storage or database
-    // For now, returning current google user if any
-    final email = _googleSignIn.currentUser?.email;
-    return email != null ? [email] : [];
-  }
-
-  Future<void> signInWithGoogle() async {
-    try {
-      await _googleSignIn.signIn();
-    } catch (e) {
-      _log.severe('Error signing in with Google', e);
+  Stream<ReceiptMail> messages(MailAccount account, {String? sender}) async* {
+    _checkOnline();
+    final secret = await _secret(account);
+    switch (account.provider) {
+      case MailProvider.gmail:
+        final user = _google.currentUser ?? await _google.signInSilently();
+        if (user == null || user.email != account.address) throw _reconnect;
+        final api = _gmail(user);
+        try {
+          yield* api.gmail(sender: sender);
+        } finally {
+          api.close();
+        }
+      case MailProvider.outlook:
+        if (outlookClientId.isEmpty) {
+          throw const MailFailure('Outlook is unavailable in this build.');
+        }
+        String? access;
+        var refreshToken = secret ?? (throw _reconnect);
+        final api = MailApi(account.provider, (refresh) async {
+          _checkOnline();
+          if (access == null || refresh) {
+            final result = await _appAuth.token(TokenRequest(
+                outlookClientId, _redirect,
+                serviceConfiguration: _microsoft,
+                refreshToken: refreshToken,
+                scopes: _scopes));
+            access = result.accessToken ?? (throw _reconnect);
+            if (result.refreshToken != null) {
+              refreshToken = result.refreshToken!;
+              await _secret(account);
+              await _save(account, secret: refreshToken);
+            }
+          }
+          return access!;
+        });
+        try {
+          yield* api.outlook(sender: sender);
+        } finally {
+          api.close();
+        }
+      case MailProvider.icloud:
+        final mailbox = AppleMailbox();
+        try {
+          final inbox =
+              await mailbox.open(account.address, secret ?? (throw _reconnect));
+          yield* mailbox.messages(inbox, sender: sender);
+        } finally {
+          await mailbox.close();
+        }
     }
+  }
+
+  Future<void> disconnect(MailProvider provider) async {
+    final list = await future;
+    await _storage.delete(_key(provider));
+    state = AsyncData(list.where((item) => item.provider != provider).toList());
+    if (provider == MailProvider.gmail) await _google.signOut();
   }
 
   Future<void> signOut() async {
+    for (final provider in MailProvider.values) {
+      await _storage.delete(_key(provider));
+    }
+    state = const AsyncData([]);
     try {
-      await _googleSignIn.signOut();
-    } catch (e) {
-      _log.severe('Error signing out', e);
+      await _google.signOut();
+    } on PlatformException {
+      // Local credentials are gone even when Google Play Services is offline.
     }
-  }
-
-  Future<http.Client?> getClientForEmail(String email) async {
-    final user = _googleSignIn.currentUser;
-    if (user != null && user.email == email) {
-      // Note: This is an approximation. In a real app you'd use a package like googleapis_auth
-      // to create an authenticated client from the access token.
-      return http.Client();
-    }
-    return null;
-  }
-
-  Future<void> setLastSyncTime(String email, DateTime time) async {
-    // Placeholder for saving sync time to database or prefs
-    _log.info('Synced $email at $time');
-  }
-
-  Future<DateTime?> getLastSyncTime(String email) async {
-    // Placeholder for retrieving sync time
-    return null;
   }
 }

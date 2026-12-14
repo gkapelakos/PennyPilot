@@ -1,3 +1,4 @@
+import 'merchant_match.dart';
 import 'package:isar_community/isar.dart';
 import 'package:logging/logging.dart';
 import 'package:pennypilot/src/data/models/category_model.dart';
@@ -50,57 +51,35 @@ class CategorizationService {
 
   /// Categorize a merchant name
   Future<int?> categorizeMerchant(String merchantName) async {
-    final merchantUpper = merchantName.toUpperCase();
-
-    // 1. Check for exact mapping first
-    final exactMapping = await _isar.merchantCategoryMappingModels
-        .filter()
-        .merchantNameEqualTo(merchantName, caseSensitive: false)
-        .findFirst();
-
-    if (exactMapping != null) return exactMapping.categoryId;
-
-    // 2. Check for keyword matches (substring)
-    // We get all mappings and check if the merchant name contains any of the mapped names
-    final allMappings =
-        await _isar.merchantCategoryMappingModels.where().findAll();
-
-    MerchantCategoryMappingModel? bestMatch;
-    for (var mapping in allMappings) {
-      if (merchantUpper.contains(mapping.merchantName.toUpperCase())) {
-        // If we find a match, we prefer mappings with more specific (longer) names
-        if (bestMatch == null ||
-            mapping.merchantName.length > bestMatch.merchantName.length) {
-          bestMatch = mapping;
-        }
-      }
-    }
-
-    if (bestMatch != null) return bestMatch.categoryId;
-
-    // 3. Fallback: Search in default categories keywords directly (if not indexed)
-    // Actually, we already indexed them in step 1.
-
-    return null;
+    final categories = await _isar.categoryModels.where().findAll();
+    final rules = await _isar.merchantCategoryMappingModels.where().findAll();
+    final match = suggestCategory(merchantName, categories, rules);
+    return categories
+        .where((c) => c.isActive && c.name == match)
+        .firstOrNull
+        ?.id;
   }
 
   /// Update mapping after user manually changes a transaction's category
   Future<void> updateUserMapping(String merchantName, int categoryId) async {
-    await _isar.writeTxn(() async {
-      final existing = await _isar.merchantCategoryMappingModels
-          .filter()
-          .merchantNameEqualTo(merchantName, caseSensitive: false)
-          .findFirst();
+    await _isar.writeTxn(() => rememberCategory(merchantName, categoryId));
+  }
 
-      final mapping = existing ?? MerchantCategoryMappingModel();
-      mapping.merchantName = merchantName;
-      mapping.categoryId = categoryId;
-      mapping.isAutomatic = false;
-      mapping.userConfirmed = true;
-      mapping.updatedAt = DateTime.now();
-      if (existing == null) mapping.createdAt = DateTime.now();
+  // Called in the same Isar transaction as the purchase.
+  Future<void> rememberCategory(String merchantName, int categoryId) async {
+    final existing = await _isar.merchantCategoryMappingModels
+        .filter()
+        .merchantNameEqualTo(merchantName, caseSensitive: false)
+        .findFirst();
 
-      await _isar.merchantCategoryMappingModels.put(mapping);
-    });
+    final mapping = existing ?? MerchantCategoryMappingModel();
+    mapping.merchantName = merchantName;
+    mapping.categoryId = categoryId;
+    mapping.isAutomatic = false;
+    mapping.userConfirmed = true;
+    mapping.updatedAt = DateTime.now();
+    if (existing == null) mapping.createdAt = DateTime.now();
+
+    await _isar.merchantCategoryMappingModels.put(mapping);
   }
 }

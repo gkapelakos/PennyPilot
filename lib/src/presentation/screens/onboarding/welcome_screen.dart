@@ -1,3 +1,4 @@
+import '../../widgets/choice_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,12 +35,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l = AppLocalizations.of(context)!;
     final state = ref.watch(appStateProvider);
     final settings = ref.read(appStateProvider.notifier);
-    const languages = {
-      'en': 'English',
-      'de': 'Deutsch',
-      'fr': 'Français',
-      'el': 'Ελληνικά'
-    };
     return Scaffold(
         body: SafeArea(
             child: Center(
@@ -74,39 +69,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant, height: 1.4)),
             const SizedBox(height: 26),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: state.languageCode ?? l.localeName,
-              decoration: InputDecoration(
-                  labelText: l.language,
-                  prefixIcon: const Icon(Icons.language_rounded)),
-              items: [
-                for (final name in languages.entries)
-                  DropdownMenuItem(value: name.key, child: Text(name.value))
-              ],
-              onChanged: busy ? null : settings.setLanguage,
-            ),
+            ChoiceField<String>(
+                label: l.language,
+                icon: Icons.language_rounded,
+                value: state.languageCode ?? l.localeName,
+                options: languageNames,
+                onChanged: busy ? null : settings.setLanguage),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: state.currencyCode,
-              menuMaxHeight: 340,
-              decoration: InputDecoration(
-                  labelText: l.primaryCurrency,
-                  prefixIcon: const Icon(Icons.toll_outlined)),
-              items: [
-                for (final c in popularCurrencies)
-                  DropdownMenuItem(
-                      value: c.code,
-                      child: Text('${c.code}   ${c.symbol}',
-                          overflow: TextOverflow.ellipsis))
-              ],
-              onChanged: busy
-                  ? null
-                  : (code) {
-                      if (code != null) settings.setCurrency(code);
-                    },
-            ),
+            ChoiceField<String>(
+                label: l.primaryCurrency,
+                icon: Icons.toll_outlined,
+                value: state.currencyCode,
+                options: {for (final code in currencyNames.keys) code: code},
+                description: currencyDescription,
+                onChanged: busy ? null : settings.setCurrency),
             const SizedBox(height: 24),
             FilledButton(
                 onPressed: busy ? null : start,

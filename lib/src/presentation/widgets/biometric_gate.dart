@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pennypilot/src/presentation/providers/privacy_provider.dart';
+import '../providers/privacy_provider.dart';
 
 class BiometricGate extends ConsumerStatefulWidget {
   final Widget child;
@@ -10,82 +10,73 @@ class BiometricGate extends ConsumerStatefulWidget {
   ConsumerState<BiometricGate> createState() => _BiometricGateState();
 }
 
-class _BiometricGateState extends ConsumerState<BiometricGate> {
-  bool _isAuthenticated = false;
-  bool _isChecking = true;
-
+class _BiometricGateState extends ConsumerState<BiometricGate>
+    with WidgetsBindingObserver {
+  bool locked = false;
+  bool checking = false;
   @override
   void initState() {
     super.initState();
-    _checkBiometrics();
-  }
-
-  Future<void> _checkBiometrics() async {
-    final privacyService = ref.read(privacyServiceProvider);
-
-    if (!privacyService.isBiometricEnabled) {
-      if (mounted) {
-        setState(() {
-          _isAuthenticated = true;
-          _isChecking = false;
-        });
-      }
-      return;
-    }
-
-    final success = await privacyService.authenticate();
-
-    if (mounted) {
-      setState(() {
-        _isAuthenticated = success;
-        _isChecking = false;
+    WidgetsBinding.instance.addObserver(this);
+    locked = ref.read(isBiometricEnabledProvider);
+    if (locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unlock();
       });
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_isChecking) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.lock_outline, size: 64, color: Colors.grey),
-              const SizedBox(height: 24),
-              const CircularProgressIndicator(),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (!_isAuthenticated) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.lock_person, size: 80, color: Colors.red),
-              const SizedBox(height: 24),
-              Text(
-                'Access Locked',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 16),
-              const Text('Please authenticate to continue'),
-              const SizedBox(height: 32),
-              FilledButton.icon(
-                onPressed: _checkBiometrics,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Try Again'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return widget.child;
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (checking) return;
+    if (state == AppLifecycleState.paused &&
+        ref.read(isBiometricEnabledProvider)) {
+      setState(() => locked = true);
+    }
+    if (state == AppLifecycleState.resumed && locked) unlock();
+  }
+
+  Future<void> unlock() async {
+    if (checking) return;
+    setState(() => checking = true);
+    final success = await ref.read(privacyServiceProvider).authenticate();
+    if (mounted) {
+      setState(() {
+        locked = !success;
+        checking = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        // Keep navigation and unfinished forms intact across a screen lock.
+        Visibility(
+            visible: !locked,
+            maintainState: true,
+            child: ExcludeFocus(excluding: locked, child: widget.child)),
+        if (locked)
+          Material(
+              child: Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.lock_outline, size: 48),
+            const SizedBox(height: 18),
+            Text('PennyPilot',
+                style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 18),
+            if (checking)
+              const CircularProgressIndicator()
+            else
+              FilledButton.icon(
+                  icon: const Icon(Icons.fingerprint),
+                  onPressed: unlock,
+                  label: const Text('Unlock')),
+          ]))),
+      ]);
 }

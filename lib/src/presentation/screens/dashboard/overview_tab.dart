@@ -5,7 +5,7 @@ import '../../../localization/generated/app_localizations.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/data_providers.dart' show subscriptionsProvider;
 import '../../providers/ledger_provider.dart';
-import '../../providers/email_provider.dart';
+
 import '../../widgets/status_dialogs.dart';
 import '../../widgets/safe_to_spend.dart';
 import '../../widgets/transaction_card.dart';
@@ -23,7 +23,7 @@ class OverviewTab extends ConsumerStatefulWidget {
   ConsumerState<OverviewTab> createState() => _OverviewState();
 }
 
-enum _Action { addBill, connect, scan }
+enum _Action { addBill, budget, connect, scan }
 
 class _OverviewState extends ConsumerState<OverviewTab> {
   DateTime? selection;
@@ -50,6 +50,8 @@ class _OverviewState extends ConsumerState<OverviewTab> {
                     PopupMenuItem(
                         value: _Action.addBill, child: Text(l.addSubscription)),
                     PopupMenuItem(
+                        value: _Action.budget, child: Text(l.monthlyBudget)),
+                    PopupMenuItem(
                         value: _Action.connect, child: Text(l.connectEmail)),
                     PopupMenuItem(
                         value: _Action.scan, child: Text(l.scanEmails)),
@@ -63,10 +65,12 @@ class _OverviewState extends ConsumerState<OverviewTab> {
                         isScrollControlled: true,
                         useSafeArea: true,
                         builder: (_) => const AddSubscriptionSheet());
+                  case _Action.budget:
+                    editMonthlyBudget(context, ref);
                   case _Action.connect:
                     context.push('/connect-email');
                   case _Action.scan:
-                    _performEmailScan(context, ref);
+                    runMailScan(context, ref);
                 }
               }),
         ]),
@@ -218,37 +222,5 @@ class _OverviewState extends ConsumerState<OverviewTab> {
                             })
                       ]
                     ]))));
-  }
-
-  Future<void> _performEmailScan(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      showDialog(
-        useRootNavigator: false,
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const ScanningDialog(),
-      );
-
-      final count = await ref.read(emailServiceProvider).scanEmails();
-
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        showDialog(
-          context: context,
-          builder: (context) => SuccessDialog(count: count),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorScanning(e.toString())),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-    }
   }
 }

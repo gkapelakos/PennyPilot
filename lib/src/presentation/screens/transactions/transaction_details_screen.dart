@@ -1,3 +1,7 @@
+import 'package:isar_community/isar.dart';
+import '../../../data/models/receipt_line_item_model.dart';
+import '../../providers/data_providers.dart'
+    show isarProvider, categoriesProvider;
 import 'package:flutter/material.dart';
 import 'package:pennypilot/src/data/models/transaction_model.dart';
 import 'package:pennypilot/src/presentation/widgets/confidence_badge.dart';
@@ -11,6 +15,15 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/presentation/providers/transaction_provider.dart';
 
+final _lineItems = StreamProvider.autoDispose
+    .family<List<ReceiptLineItemModel>, int>((ref, id) => ref
+        .watch(isarProvider)
+        .receiptLineItemModels
+        .filter()
+        .transactionIdEqualTo(id)
+        .sortByOrder()
+        .watch(fireImmediately: true));
+
 class TransactionDetailsScreen extends ConsumerWidget {
   final TransactionModel transaction;
 
@@ -21,6 +34,15 @@ class TransactionDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final category = transaction.categoryId == null
+        ? transaction.category
+        : ref
+                .watch(categoriesProvider)
+                .valueOrNull
+                ?.where((c) => c.id == transaction.categoryId)
+                .firstOrNull
+                ?.name ??
+            transaction.category;
     final theme = Theme.of(context);
     final dateFormat = DateFormat('EEEE, MMMM d, y');
     final timeFormat = DateFormat('h:mm a');
@@ -163,16 +185,16 @@ class TransactionDetailsScreen extends ConsumerWidget {
                         transaction.kind.name.substring(1),
                   ),
                   if (transaction.isRecurring)
-                    DetailsRow(
+                    const DetailsRow(
                       icon: Icons.repeat,
                       label: 'Recurring',
                       value: 'Yes',
                     ),
-                  if (transaction.category != null)
+                  if (category != null)
                     DetailsRow(
                       icon: Icons.category,
                       label: 'Category',
-                      value: transaction.category!,
+                      value: category,
                     ),
                   DetailsRow(
                     icon: Icons.attach_money,
@@ -199,6 +221,13 @@ class TransactionDetailsScreen extends ConsumerWidget {
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
+                    for (final item
+                        in ref.watch(_lineItems(transaction.id)).valueOrNull ??
+                            <ReceiptLineItemModel>[])
+                      if (item.type == LineItemType.item ||
+                          item.type == LineItemType.fee)
+                        _buildBreakdownRow(context, item.description,
+                            item.amount, transaction.currency),
                     if (transaction.subtotalAmount != null)
                       _buildBreakdownRow(
                         context,
@@ -409,7 +438,9 @@ class TransactionDetailsScreen extends ConsumerWidget {
                       debugPrint('Action fail: $e');
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Fixed-safe: $e')),
+                          const SnackBar(
+                              content: Text(
+                                  'Could not save your changes. Please try again.')),
                         );
                       }
                     }
@@ -471,7 +502,9 @@ class TransactionDetailsScreen extends ConsumerWidget {
                       debugPrint('Action fail: $e');
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Fixed-safe: $e')),
+                          const SnackBar(
+                              content: Text(
+                                  'Could not save your changes. Please try again.')),
                         );
                       }
                     }
@@ -521,12 +554,13 @@ class TransactionDetailsScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Expanded(
+              child: Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
-          ),
+          )),
           AmountDisplay(
             amount: amount,
             currency: currency,

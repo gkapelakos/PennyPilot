@@ -52,6 +52,26 @@ class ManageCategoriesScreen extends ConsumerWidget {
                         minHeight: 44,
                       ),
                       onPressed: () async {
+                        final approved = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                                    title: Text('Delete ${category.name}?'),
+                                    content: const Text(
+                                        'The category will no longer be available for new entries.'),
+                                    actions: [
+                                      TextButton(
+                                          onPressed: () => Navigator.pop(ctx),
+                                          child: Text(
+                                              MaterialLocalizations.of(ctx)
+                                                  .cancelButtonLabel)),
+                                      FilledButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, true),
+                                          child: Text(
+                                              MaterialLocalizations.of(ctx)
+                                                  .deleteButtonTooltip))
+                                    ]));
+                        if (!context.mounted || approved != true) return;
                         try {
                           final isar = ref.read(isarProvider);
                           await isar.writeTxn(() async {
@@ -66,7 +86,9 @@ class ManageCategoriesScreen extends ConsumerWidget {
                           debugPrint('Delete failed: $e');
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Fixed-safe: $e')),
+                              const SnackBar(
+                                  content:
+                                      Text('Could not delete the category.')),
                             );
                           }
                         }

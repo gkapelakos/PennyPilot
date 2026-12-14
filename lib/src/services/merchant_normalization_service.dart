@@ -47,7 +47,8 @@ class MerchantNormalizationService {
   }
 
   /// Normalize a merchant name using available rules
-  Future<String> normalizeMerchantName(String rawName) async {
+  Future<String> normalizeMerchantName(String rawName,
+      {bool recordUsage = true}) async {
     if (rawName.trim().isEmpty) return rawName;
 
     final cleanedRaw = rawName.trim();
@@ -61,14 +62,13 @@ class MerchantNormalizationService {
     for (var rule in rules.reversed) {
       // Reversed to get highest confidence first
       if (_matchesRule(cleanedRaw, rule)) {
-        // Update usage count
+        if (!recordUsage) return rule.normalizedName;
         await _isar.writeTxn(() async {
           rule.usageCount++;
           rule.lastUsedAt = DateTime.now();
           await _isar.merchantNormalizationRuleModels.put(rule);
         });
 
-        _logger.fine('Normalized "$rawName" to "${rule.normalizedName}"');
         return rule.normalizedName;
       }
     }

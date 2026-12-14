@@ -45,18 +45,25 @@ If you are using Firebase (recommended for Android Google Sign-In even if you do
 6.  Download the updated `google-services.json`.
 7.  Place it in `android/app/google-services.json`.
 
-## 4. Reset the Application
+## 4. Enable Gmail
 
-After making changes in the console:
+Enable the Gmail API in the same project. Configure OAuth consent for email and `https://www.googleapis.com/auth/gmail.readonly`. Add test users during testing. Public distribution requires Google's applicable review for restricted scopes. The Android package is `com.example.pennypilot`. Register each signing key used for sign-in. The SHA-1 of the published 2.7 APK certificate is `29:FF:08:E2:3B:2F:15:D9:0E:8E:86:C7:A4:10:9E:35:E9:0C:2B:0D`. Check the certificate of the actual build with `apksigner verify --print-certs`.
 
-1.  Stop the app if it's running.
-2.  Run `flutter clean`.
-3.  Run `flutter pub get`.
-4.  If on a physical device, consider uninstalling the old version of the app.
-5.  Run `flutter run`.
+Update the GitHub Actions secret `GOOGLE_SERVICES_JSON` with the complete configuration. Debug-signed CI builds may use an unregistered certificate. A Google sign-in error 10 usually means the certificate or package is missing from the project. Test on a separate device or emulator and preserve existing installations and data.
 
-## Troubleshooting `PlatformException(10)`
+## 5. Enable Outlook
 
-- **Wrong SHA-1**: Ensure you are using the fingerprint from the same machine where you are building the APK.
-- **Wrong Package Name**: Double-check `android/app/build.gradle` for `applicationId`.
-- **OAuth Consent Screen**: Ensure your app status is "Testing" and you have added your email as a "Test user" in the OAuth consent screen settings.
+1. In Microsoft Entra, register an app for organizational and personal Microsoft accounts.
+2. Under Authentication, add a **Mobile and desktop applications** platform with the custom redirect URI `com.example.pennypilot:/oauthredirect`. Register a public client using the authorization code flow with PKCE. Keep client secrets out of the app.
+3. Grant delegated Microsoft Graph permissions `User.Read` and `Mail.Read`. The app requests `offline_access` to refresh access. Some organizations require administrator consent.
+4. Save the public application (client) ID as the repository Actions **variable** `OUTLOOK_CLIENT_ID`. Both Android workflows pass it to Flutter. For local builds run `flutter run --dart-define="OUTLOOK_CLIENT_ID=$OUTLOOK_CLIENT_ID"`. An empty value leaves Outlook unavailable and does not affect Gmail or iCloud.
+
+## 6. Connect iCloud Mail
+
+Enable two-factor authentication on your Apple Account. Generate an app-specific password at [Apple Account](https://account.apple.com/) under Sign-In and Security. Enter it only in the app with your iCloud Mail address. PennyPilot uses TLS on port 993 at `imap.mail.me.com`, opens INBOX read-only and fetches messages without marking them read. Apple app passwords can grant broader access. Revoke the password at Apple when finished.
+
+## Verification
+
+Use a test inbox for each provider. Connect one account per provider in Settings, cancel and retry, then preview and import a receipt. Restart the app, check the last scan time and repeat the import. The second scan should add zero entries. Disable a sender, check local-only mode and disconnect. Disconnect removes the saved connection on this device and keeps imported entries. Revoke remote grants with the provider if needed.
+
+Scanning is manual. A scan examines up to 100 recent matching messages per provider. Gmail and iCloud limit message size to about 3 MB. Text and HTML receipts are supported. PDF-only receipts are outside this scan. Preview shows up to five new entries. Device tests with real provider consent are separate from CI, which uses synthetic mail fixtures.

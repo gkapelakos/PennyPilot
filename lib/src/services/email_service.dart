@@ -1,319 +1,170 @@
-import 'dart:convert';
-import 'package:googleapis/gmail/v1.dart';
 import 'package:isar_community/isar.dart';
-import 'package:logging/logging.dart';
-import 'package:pennypilot/src/services/auth_service.dart';
-import 'package:pennypilot/src/services/receipt_extraction_service.dart';
-import 'package:pennypilot/src/services/subscription_intelligence_service.dart';
-import 'package:pennypilot/src/services/categorization_service.dart';
-import 'package:pennypilot/src/services/privacy_service.dart';
-import 'package:pennypilot/src/data/models/transaction_model.dart';
-import 'package:pennypilot/src/data/models/receipt_line_item_model.dart';
+import '../data/models/email_sender_preference_model.dart';
+import '../data/models/receipt_line_item_model.dart';
+import '../data/models/transaction_model.dart';
+import 'auth_service.dart';
+import 'categorization_service.dart';
+import 'mail_sources.dart';
+import 'privacy_service.dart';
+import 'receipt_extraction_service.dart';
+import 'subscription_intelligence_service.dart';
 
 class EmailService {
-  final AuthService _authService;
-  final ReceiptExtractionService _receiptExtractionService;
-  final SubscriptionIntelligenceService _subscriptionService;
-  final CategorizationService _categorizationService;
-  final PrivacyService _privacyService;
+  final AuthService _auth;
+  final ReceiptExtractionService _receipts;
+  final SubscriptionIntelligenceService _subscriptions;
+  final CategorizationService _categories;
+  final PrivacyService _privacy;
   final Isar _isar;
-  final _logger = Logger('EmailService');
+  final String currency;
+  bool _busy = false;
 
-  EmailService(
-    this._authService,
-    this._receiptExtractionService,
-    this._subscriptionService,
-    this._categorizationService,
-    this._privacyService,
-    this._isar,
-  );
+  EmailService(this._auth, this._receipts, this._subscriptions,
+      this._categories, this._privacy, this._isar,
+      {this.currency = 'USD'});
 
-  /// Scan connected email accounts for receipts and invoices
-  Future<int> scanEmails() async {
-    if (_privacyService.isLocalOnlyMode) {
-      _logger.info('Local-only mode enabled. Skipping email scan.');
-      return 0;
-    }
-
-    final emails = _authService.connectedEmails;
-    if (emails.isEmpty) {
-      _logger.warning('No connected email accounts to scan');
-      return 0;
-    }
-
-    int totalFound = 0;
-    try {
-      for (final email in emails) {
-        final results = await scanAccount(email);
-        totalFound += results.length;
-        await _authService.setLastSyncTime(email, DateTime.now());
-      }
-
-      // After scanning all accounts, run subscription intelligence
-      await _subscriptionService.detectSubscriptions();
-
-      return totalFound;
-    } catch (e, stack) {
-      _logger.severe('Error scanning emails', e, stack);
-      rethrow;
-    }
+  Future<int> scanEmails({MailAccount? account, String? sender}) async {
+    final results = await _scan(account: account, sender: sender);
+    return results.length;
   }
 
-  Future<List<TransactionModel>> previewScan({int limit = 5}) async {
-    final emails = _authService.connectedEmails;
-    if (emails.isEmpty) return [];
+  Future<List<TransactionModel>> previewScan({int limit = 5}) =>
+      _scan(limit: limit);
 
-    final results = <TransactionModel>[];
-
-    for (final email in emails) {
-      final accountResults =
-          await scanAccount(email, dryRun: true, limit: limit);
-      results.addAll(accountResults);
-      if (results.length >= limit) break;
+  static final _address = RegExp(r'^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$');
+  Future<List<TransactionModel>> _scan(
+      {MailAccount? account, String? sender, int? limit}) async {
+    if (_privacy.isLocalOnlyMode) return [];
+    if (_busy) throw const MailFailure('A mail scan is already running.');
+    if (sender != null && !_address.hasMatch(sender)) {
+      throw const MailFailure('Invalid sender address.');
     }
-
-    return results.take(limit).toList();
-  }
-
-  Future<List<TransactionModel>> scanAccount(String email,
-      {bool dryRun = false, int? limit}) async {
-    final results = <TransactionModel>[];
+    _busy = true;
     try {
-      _logger.info('Scanning account: $email (dryRun: $dryRun)');
-      final httpClient = await _authService.getClientForEmail(email);
-      if (httpClient == null) {
-        _logger.warning('Could not get authenticated client for $email');
-        return [];
-      }
-
-      final gmailApi = GmailApi(httpClient);
-
-      String? nextPageToken;
-      int processedCount = 0;
-      final maxResults = limit ?? 100;
-
-      final query =
-          'subject:(receipt OR invoice OR subscription OR order OR confirmation OR payment OR statement OR bill) -in:trash -in:spam after:2024/01/01';
-
-      do {
-        final response = await gmailApi.users.messages
-            .list('me', q: query, pageToken: nextPageToken, maxResults: 20);
-
-        nextPageToken = response.nextPageToken;
-
-        if (response.messages == null || response.messages!.isEmpty) {
-          break;
-        }
-
-        for (final msgHeader in response.messages!) {
-          if (!dryRun) {
-            // Check if already processed
-            final existing = await _isar.transactionModels
-                .filter()
-                .originalEmailIdEqualTo(msgHeader.id)
-                .findFirst();
-
-            if (existing != null) continue;
+      final results = <TransactionModel>[];
+      final errors = <String>[];
+      final accounts = account == null ? await _auth.accounts() : [account];
+      for (final inbox in accounts) {
+        try {
+          await for (final message in _auth.messages(inbox, sender: sender)) {
+            if (_privacy.isLocalOnlyMode) {
+              throw const MailFailure('Email is paused in local-only mode.');
+            }
+            final address =
+                (RegExp(r'<([^<>]+)>').firstMatch(message.sender)?.group(1) ??
+                        message.sender)
+                    .trim()
+                    .toLowerCase();
+            if (!_address.hasMatch(address) ||
+                sender != null && address != sender) {
+              continue;
+            }
+            final tx =
+                await _process(inbox, message, address, preview: limit != null);
+            if (tx != null) results.add(tx);
+            if (limit != null && results.length >= limit) return results;
           }
-
-          final transaction =
-              await _processMessage(gmailApi, msgHeader.id!, dryRun: dryRun);
-          if (transaction != null) {
-            results.add(transaction);
-            processedCount++;
-          }
-
-          if (processedCount >= maxResults) break;
+          if (limit == null && sender == null) await _auth.synced(inbox);
+        } catch (e) {
+          errors.add('${inbox.provider.label} · ${mailError(e)}');
+          if (_privacy.isLocalOnlyMode) break;
         }
-
-        if (processedCount >= maxResults) break;
-      } while (nextPageToken != null);
-
-      _logger.info(
-          'Finished scanning $email. Processed $processedCount new emails.');
-    } catch (e, stack) {
-      _logger.severe('Error scanning email account: $email', e, stack);
+      }
+      if (limit == null && results.isNotEmpty) {
+        await _subscriptions.detectSubscriptions();
+      }
+      if (errors.isNotEmpty) {
+        throw MailFailure([
+          if (limit == null && results.isNotEmpty)
+            'Imported ${results.length}.',
+          ...errors
+        ].join('\n'));
+      }
+      return results;
+    } finally {
+      _busy = false;
     }
-    return results;
   }
 
-  Future<TransactionModel?> _processMessage(GmailApi gmailApi, String messageId,
-      {required bool dryRun}) async {
-    try {
-      final message =
-          await gmailApi.users.messages.get('me', messageId, format: 'full');
+  Future<EmailSenderPreferenceModel?> _preference(String email) =>
+      _isar.emailSenderPreferenceModels
+          .filter()
+          .senderEmailEqualTo(email, caseSensitive: false)
+          .findFirst();
 
-      final subject = _getHeader(message, 'Subject') ?? 'Unknown Subject';
-      final from = _getHeader(message, 'From') ?? 'Unknown Sender';
-      final dateMillis = int.tryParse(message.internalDate ?? '0') ?? 0;
-      final date = dateMillis > 0
-          ? DateTime.fromMillisecondsSinceEpoch(dateMillis)
-          : DateTime.now();
+  Future<bool> _exists(String id, String? legacy) async {
+    final rows = _isar.transactionModels;
+    if (await rows.filter().originalEmailIdEqualTo(id).findFirst() != null) {
+      return true;
+    }
+    return legacy != null &&
+        await rows.filter().originalEmailIdEqualTo(legacy).findFirst() != null;
+  }
 
-      final body = _extractBody(message);
-
-      // Extract data
-      final extraction = await _receiptExtractionService.extractReceiptData(
-        emailBody: body,
-        emailSubject: subject,
-        emailSender: from,
-        emailId: messageId,
-      );
-
-      // Filter out low confidence results unless they are very likely correct based on sender/subject
-      if (extraction.overallConfidence == ConfidenceLevel.low &&
-          extraction.totalAmount == 0) {
-        return null;
-      }
-
-      // Create Transaction Model
-      final transaction = TransactionModel()
-        ..merchantName = extraction.merchantName
-        ..rawMerchantName = extraction.rawMerchantName
-        ..amount = extraction.totalAmount
-        ..subtotalAmount = extraction.subtotalAmount
-        ..taxAmount = extraction.taxAmount
-        ..discountAmount = extraction.discountAmount
-        ..tipAmount = extraction.tipAmount
-        ..date = extraction.date.year == DateTime.now().year &&
-                extraction.date.month == DateTime.now().month &&
-                extraction.date.day == DateTime.now().day &&
-                dateMillis > 0
-            ? date
-            : extraction.date
-        ..category = null
+  Future<TransactionModel?> _process(
+      MailAccount account, ReceiptMail message, String address,
+      {required bool preview}) async {
+    final id = '${account.key}:${message.id}';
+    final legacy = account.provider == MailProvider.gmail ? message.id : null;
+    if (await _exists(id, legacy) ||
+        (await _preference(address))?.scanEnabled == false) {
+      return null;
+    }
+    final data = await _receipts.extractReceiptData(
+        emailBody: message.body,
+        emailSubject: message.subject,
+        emailSender: message.sender,
+        emailId: id,
+        preview: preview);
+    TransactionModel? transaction;
+    if (data.totalAmount > 0 && data.totalAmount.isFinite) {
+      transaction = TransactionModel()
+        ..merchantName = data.merchantName
+        ..rawMerchantName = data.rawMerchantName
+        ..amount = data.totalAmount
+        ..currency = data.currency ?? currency
+        ..subtotalAmount = data.subtotalAmount
+        ..taxAmount = data.taxAmount
+        ..discountAmount = data.discountAmount
+        ..tipAmount = data.tipAmount
+        ..date = data.dateConfidence == ConfidenceLevel.low
+            ? message.date
+            : data.date
         ..origin = TransactionOrigin.emailDetected
-        ..extractionConfidence = extraction.overallConfidence
-        ..hasLineItems = extraction.hasLineItems
-        ..originalEmailId = messageId
+        ..extractionConfidence = data.overallConfidence
+        ..hasLineItems = data.hasLineItems
+        ..originalEmailId = id
         ..createdAt = DateTime.now()
-        ..userVerified = false;
-
-      // 4. Categorize merchant
-      transaction.categoryId = await _categorizationService
-          .categorizeMerchant(extraction.merchantName);
-
-      if (dryRun) {
-        return transaction;
-      }
-
-      // Save to database
-      await _isar.writeTxn(() async {
-        await _isar.transactionModels.put(transaction);
-
-        if (extraction.hasLineItems) {
-          for (var item in extraction.lineItems) {
-            final lineItem = ReceiptLineItemModel()
+        ..categoryId = await _categories.categorizeMerchant(data.merchantName);
+    }
+    if (preview) return transaction;
+    return _isar.writeTxn(() async {
+      if (await _exists(id, legacy) || _privacy.isLocalOnlyMode) return null;
+      final pref = await _preference(address) ??
+          EmailSenderPreferenceModel(
+              senderEmail: address,
+              senderDomain: address.split('@').last,
+              createdAt: DateTime.now());
+      if (!pref.scanEnabled) return null;
+      pref.lastScannedDate = DateTime.now();
+      pref.totalEmailsProcessed++;
+      if (transaction != null) {
+        pref.totalTransactionsExtracted++;
+        pref.isRecognizedMerchant = true;
+        final row = await _isar.transactionModels.put(transaction);
+        await _isar.receiptLineItemModels.putAll([
+          for (final item in data.lineItems)
+            ReceiptLineItemModel()
               ..description = item.description
               ..amount = item.amount
               ..type = item.type
               ..order = item.order
-              ..transactionId = transaction.id;
-
-            await _isar.receiptLineItemModels.put(lineItem);
-          }
-        }
-      });
-
-      _logger.info(
-          'Saved transaction: ${transaction.merchantName} - \$${transaction.amount}');
+              ..transactionId = row
+              ..createdAt = DateTime.now()
+        ]);
+      }
+      await _isar.emailSenderPreferenceModels.put(pref);
       return transaction;
-    } catch (e) {
-      _logger.warning('Failed to process message $messageId', e);
-      return null;
-    }
-  }
-
-  String? _getHeader(Message message, String name) {
-    return message.payload?.headers
-        ?.firstWhere(
-          (h) => h.name?.toLowerCase() == name.toLowerCase(),
-          orElse: () => MessagePartHeader(name: name, value: null),
-        )
-        .value;
-  }
-
-  String _extractBody(Message message) {
-    if (message.payload == null) return '';
-
-    // First try to find text/plain
-    String? body = _findPart(message.payload!, 'text/plain');
-    if (body != null) return body;
-
-    // Fallback to text/html
-    body = _findPart(message.payload!, 'text/html');
-
-    if (body != null) {
-      return _stripHtml(body);
-    }
-
-    return '';
-  }
-
-  String _stripHtml(String html) {
-    // Remove style and script tags first
-    var processed = html.replaceAll(
-        RegExp(r'<(style|script)[^<>]*>.*?</\1>',
-            multiLine: true, caseSensitive: false, dotAll: true),
-        '');
-
-    // Replace <br>, <p>, <div>, <tr> with newlines to preserve structure
-    processed = processed.replaceAll(
-        RegExp(r'<(br|p|div|tr)[^>]*>', caseSensitive: false), '\n');
-
-    // Replace <td> and <th> with tabs or spaces to preserve column structure
-    processed = processed.replaceAll(
-        RegExp(r'<(td|th)[^>]*>', caseSensitive: false), '  ');
-
-    // Remove all other tags
-    processed = processed.replaceAll(
-        RegExp(r'<[^>]*>', multiLine: true, caseSensitive: true), ' ');
-
-    // Decode HTML entities
-    processed = processed
-        .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .replaceAll('&quot;', '"')
-        .replaceAll('&apos;', "'")
-        .replaceAll('&#36;', '\$')
-        .replaceAll('&#163;', '£')
-        .replaceAll('&#128;', '€');
-
-    // Collapse multiple horizontal spaces but preserve newlines
-    processed = processed.replaceAll(RegExp(r'[ \t]+'), ' ');
-
-    // Collapse multiple newlines to max 2
-    processed = processed.replaceAll(RegExp(r'\n\s*\n'), '\n\n');
-
-    return processed.trim();
-  }
-
-  String? _findPart(MessagePart part, String mimeType) {
-    if (part.mimeType == mimeType && part.body?.data != null) {
-      try {
-        return utf8
-            .decode(base64.decode(base64Url.normalize(part.body!.data!)));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    if (part.parts != null) {
-      for (final subPart in part.parts!) {
-        final result = _findPart(subPart, mimeType);
-        if (result != null) return result;
-      }
-    }
-    return null;
-  }
-
-  Future<void> signIn() async {
-    await _authService.signInWithGoogle();
-  }
-
-  Future<void> signOut() async {
-    await _authService.signOut();
+    });
   }
 }

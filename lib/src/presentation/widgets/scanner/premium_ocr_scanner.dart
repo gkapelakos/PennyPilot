@@ -41,7 +41,7 @@ class _PremiumOCRScannerState extends ConsumerState<PremiumOCRScanner> {
                 amount: result.total?.value ?? 0.0,
                 currency: drift.Value(currency),
                 date: result.timestamp,
-                isSubscription: drift.Value(false),
+                isSubscription: const drift.Value(false),
                 extractionConfidence:
                     drift.Value(result.isConfirmed ? 100 : 50),
               ),

@@ -1,4 +1,6 @@
 {
+  "monthlyBudget": "Monatsbudget",
+  "suggestedCategory": "Vorgeschlagene Kategorie",
   "welcomeHeading": "Wohin geht dein Geld?",
   "welcomeBody": "Behalte Ausgaben und Abos auf diesem Gerät im Blick. Ohne Anmeldung.",
   "homeLabel": "Start",
@@ -62,7 +64,7 @@
   "biometricLockAvailableSubtitle": "Zum Öffnen der App authentifizieren",
   "biometricLockUnavailableSubtitle": "Biometrie auf diesem Gerät nicht verfügbar",
   "localOnlyMode": "Nur‑lokaler Modus",
-  "localOnlyModeSubtitle": "Alle externen Verbindungen außer OAuth‑Authentifizierung deaktivieren.",
+  "localOnlyModeSubtitle": "E-Mails, Wechselkurse und Updateprüfungen pausieren.",
   "dataManagementSection": "Datenverwaltung",
   "exportCsv": "CSV exportieren",
   "exportCsvSubtitle": "Transaktionen in Excel oder Google Sheets öffnen",

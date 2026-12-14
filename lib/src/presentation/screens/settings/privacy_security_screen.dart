@@ -53,7 +53,9 @@ class PrivacySecurityScreen extends ConsumerWidget {
                             debugPrint('Biometric toggle failed: $e');
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Fixed-safe: $e')),
+                                const SnackBar(
+                                    content: Text(
+                                        'Could not finish the operation. Please try again.')),
                               );
                             }
                           }
@@ -97,7 +99,9 @@ class PrivacySecurityScreen extends ConsumerWidget {
                 debugPrint('Local only mode toggle failed: $e');
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Fixed-safe: $e')),
+                    const SnackBar(
+                        content: Text(
+                            'Could not finish the operation. Please try again.')),
                   );
                 }
               }
@@ -120,7 +124,9 @@ class PrivacySecurityScreen extends ConsumerWidget {
                 debugPrint('Export failed: $e');
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Fixed-safe: $e')),
+                    const SnackBar(
+                        content: Text(
+                            'Could not finish the operation. Please try again.')),
                   );
                 }
               }
@@ -219,7 +225,9 @@ class PrivacySecurityScreen extends ConsumerWidget {
                                 context); // Close dialog on error too? Or stay? Stay is better but maybe button enables again.
                             // Actually if I pop, user can try again.
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Fixed-safe: $e')),
+                              const SnackBar(
+                                  content: Text(
+                                      'Could not finish the operation. Please try again.')),
                             );
                           }
                         } finally {

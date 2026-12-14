@@ -10,8 +10,9 @@ class PilotWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        const CustomPaint(size: Size.square(32), painter: _Mark()),
-        const SizedBox(width: 8),
+        Image.asset('assets/pennypilot_logo.png',
+            width: 44, height: 44, cacheWidth: 144, excludeFromSemantics: true),
+        const SizedBox(width: 3),
         Flexible(
             child: Text('PennyPilot',
                 maxLines: 1,
@@ -21,27 +22,6 @@ class PilotWordmark extends StatelessWidget {
                     .titleLarge
                     ?.copyWith(letterSpacing: -1))),
       ]);
-}
-
-class _Mark extends CustomPainter {
-  const _Mark();
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(const Offset(16, 16), 16, Paint()..color = citron);
-    canvas.drawPath(
-        Path()
-          ..moveTo(5, 15)
-          ..lineTo(25, 7)
-          ..lineTo(19, 25)
-          ..lineTo(14, 18)
-          ..lineTo(21, 11)
-          ..lineTo(12, 17)
-          ..close(),
-        Paint()..color = pine);
-  }
-
-  @override
-  bool shouldRepaint(_Mark oldDelegate) => false;
 }
 
 /// A folded paper plane and its trail, drawn locally at the display resolution.

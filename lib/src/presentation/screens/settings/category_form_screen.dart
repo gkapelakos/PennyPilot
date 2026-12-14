@@ -82,7 +82,9 @@ class _CategoryFormScreenState extends ConsumerState<CategoryFormScreen> {
         debugPrint('Save category failed: $e');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Fixed-safe: ${e.toString()}')),
+            const SnackBar(
+                content:
+                    Text('Could not save your changes. Please try again.')),
           );
         }
       } finally {

@@ -1,4 +1,6 @@
 {
+  "monthlyBudget": "Monthly budget",
+  "suggestedCategory": "Suggested category",
   "welcomeHeading": "Where does your money go?",
   "welcomeBody": "Track spending and recurring bills on this device. No account needed.",
   "homeLabel": "Home",
@@ -97,7 +99,7 @@
   "biometricLockAvailableSubtitle": "Require authentication to open the app",
   "biometricLockUnavailableSubtitle": "Biometrics not available on this device",
   "localOnlyMode": "Local-Only Mode",
-  "localOnlyModeSubtitle": "Disable all external connections except for OAuth authentication.",
+  "localOnlyModeSubtitle": "Pause email, exchange rates and update checks.",
   "dataManagementSection": "Data Management",
   "exportCsv": "Export CSV",
   "exportCsvSubtitle": "Open your transactions in Excel or Google Sheets",

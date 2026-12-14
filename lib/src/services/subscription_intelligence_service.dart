@@ -63,19 +63,26 @@ class SubscriptionIntelligenceService {
         await _isar.transactionModels.where().sortByDate().findAll();
 
     // Group transactions by merchant
-    final merchantGroups = <String, List<TransactionModel>>{};
+    final merchantGroups = <(String, String), List<TransactionModel>>{};
     for (var transaction in transactions) {
-      final merchant = transaction.merchantName;
+      if (transaction.kind == TransactionKind.income) continue;
+      final merchant = (transaction.merchantName, transaction.currency);
       merchantGroups.putIfAbsent(merchant, () => []).add(transaction);
     }
 
     final detectedSubscriptions = <SubscriptionModel>[];
 
     for (var entry in merchantGroups.entries) {
-      final merchant = entry.key;
+      final merchant = entry.key.$1;
       final merchantTransactions = entry.value;
 
       if (merchantTransactions.length < minChargesForDetection) continue;
+      if (merchantTransactions.length == 2 &&
+          !merchantTransactions.any((t) => t.isRecurring || t.isSubscription) &&
+          merchantTransactions.first.amount !=
+              merchantTransactions.last.amount) {
+        continue;
+      }
 
       final subscription = await _analyzeForSubscription(
         merchant,
@@ -94,8 +101,18 @@ class SubscriptionIntelligenceService {
         final existing = await _isar.subscriptionModels
             .filter()
             .serviceNameEqualTo(subscription.serviceName)
+            .currencyEqualTo(subscription.currency)
             .findFirst();
 
+        if (existing != null &&
+            (existing.userConfirmed ||
+                existing.detectionSource ==
+                    SubscriptionDetectionSource.manual ||
+                existing.lifecycleState ==
+                    SubscriptionLifecycleState.cancelled ||
+                existing.lifecycleState == SubscriptionLifecycleState.paused)) {
+          continue;
+        }
         if (existing != null) {
           // Update existing subscription but preserve user customizations
           subscription.id = existing.id;

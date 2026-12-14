@@ -1,3 +1,5 @@
+import '../../widgets/merchant_category.dart';
+import '../../widgets/choice_field.dart';
 import '../../../core/parse_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +26,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
   DateTime _nextRenewalDate = DateTime.now().add(const Duration(days: 30));
   SubscriptionFrequency _frequency = SubscriptionFrequency.monthly;
   final SubscriptionLifecycleState _state = SubscriptionLifecycleState.active;
-  int? _selectedCategoryId;
+  String? _chosen;
   bool _isLoading = false;
 
   @override
@@ -47,7 +49,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
     }
   }
 
-  Future<void> _saveSubscription() async {
+  Future<void> _saveSubscription(String name, int? categoryId) async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
@@ -62,7 +64,8 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
         nextRenewalDate: _nextRenewalDate,
         frequency: _frequency,
         lifecycleState: _state,
-        categoryId: _selectedCategoryId,
+        categoryId: categoryId,
+        category: name,
         firstSeenDate: DateTime.now(),
         chargeCount: 0,
         frequencyConsistency: 100,
@@ -98,7 +101,10 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final categoriesAsync = ref.watch(categoriesProvider);
+    final book = MerchantCategories(ref);
+    final suggestion = book.suggest(_nameController.text);
+    final current =
+        _chosen ?? suggestion ?? AppLocalizations.of(context)!.other;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
@@ -127,6 +133,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 // Service Name
                 TextFormField(
                   controller: _nameController,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.serviceName,
                     hintText: l10n.serviceNameHint,
@@ -164,52 +171,23 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                // Category selection
-                categoriesAsync.when(
-                  data: (categories) => DropdownButtonFormField<int>(
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      prefixIcon: const Icon(Icons.category),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    initialValue: _selectedCategoryId,
-                    items: categories
-                        .map((c) => DropdownMenuItem(
-                              value: c.id,
-                              child:
-                                  Text(c.name, overflow: TextOverflow.ellipsis),
-                            ))
-                        .toList(),
-                    onChanged: (val) =>
-                        setState(() => _selectedCategoryId = val),
-                  ),
-                  loading: () => const LinearProgressIndicator(),
-                  error: (e, s) => Text(l10n.failedToLoad),
-                ),
+                CategoryField(
+                    current: current,
+                    choices: book.choices(l10n.other, current: current),
+                    suggested: _chosen == null && suggestion != null,
+                    onChanged: (c) => setState(() => _chosen = c)),
                 const SizedBox(height: 16),
-
-                // Frequency selection
-                DropdownButtonFormField<SubscriptionFrequency>(
-                  decoration: InputDecoration(
-                    labelText: l10n.billingCycle,
-                    prefixIcon: const Icon(Icons.repeat),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  initialValue: _frequency,
-                  items: SubscriptionFrequency.values
-                      .map((f) => DropdownMenuItem(
-                            value: f,
-                            child: Text(
-                                f.name[0].toUpperCase() + f.name.substring(1)),
-                          ))
-                      .toList(),
-                  onChanged: (val) => setState(() => _frequency = val!),
-                ),
+                ChoiceField<SubscriptionFrequency>(
+                    label: l10n.billingCycle,
+                    icon: Icons.repeat,
+                    value: _frequency,
+                    options: {
+                      for (final f in SubscriptionFrequency.values)
+                        if (f != SubscriptionFrequency.unknown)
+                          f: f.name[0].toUpperCase() + f.name.substring(1)
+                    },
+                    onChanged: (v) => setState(() => _frequency = v)),
                 const SizedBox(height: 16),
-
                 // Next Renewal Date
                 InkWell(
                   onTap: () => _selectDate(context),
@@ -240,7 +218,9 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 const SizedBox(height: 32),
 
                 FilledButton(
-                  onPressed: _isLoading ? null : _saveSubscription,
+                  onPressed: _isLoading
+                      ? null
+                      : () => _saveSubscription(current, book.ids[current]),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

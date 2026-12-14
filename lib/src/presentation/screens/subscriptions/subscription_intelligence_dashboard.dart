@@ -27,7 +27,7 @@ class SubscriptionIntelligenceDashboard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PremiumOCRScanner(),
+            const PremiumOCRScanner(),
             const SizedBox(height: 24),
             _buildSubscriptionList(db),
           ],

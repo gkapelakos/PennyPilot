@@ -25,6 +25,10 @@ dependencies:
   intl: ^0.20.2
   workmanager: any
   google_sign_in: ^6.2.4
+  crypto: ^3.0.7
+  enough_mail: ^3.0.0
+  html: ^0.15.7
+  flutter_appauth: ^13.2.0
   googleapis: ^11.4.0
   mediapipe_genai: ^0.0.1
   logging: any

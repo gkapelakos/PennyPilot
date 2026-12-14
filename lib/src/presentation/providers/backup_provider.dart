@@ -7,5 +7,5 @@ part 'backup_provider.g.dart';
 @riverpod
 BackupService backupService(BackupServiceRef ref) {
   final db = ref.watch(appDatabaseProvider);
-  return BackupService(db);
+  return BackupService(db, ref.watch(isarProvider));
 }

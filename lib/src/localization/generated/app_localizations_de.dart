@@ -9,6 +9,12 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get monthlyBudget => 'Monatsbudget';
+
+  @override
+  String get suggestedCategory => 'Vorgeschlagene Kategorie';
+
+  @override
   String get welcomeHeading => 'Wohin geht dein Geld?';
 
   @override
@@ -219,7 +225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get localOnlyModeSubtitle =>
-      'Alle externen Verbindungen außer OAuth‑Authentifizierung deaktivieren.';
+      'E-Mails, Wechselkurse und Updateprüfungen pausieren.';
 
   @override
   String get dataManagementSection => 'Datenverwaltung';

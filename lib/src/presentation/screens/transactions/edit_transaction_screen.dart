@@ -1,3 +1,6 @@
+import '../../widgets/merchant_category.dart';
+import '../../providers/data_providers.dart';
+import '../../../localization/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../core/parse_amount.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +29,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
   late TextEditingController _amountController;
   late TextEditingController _notesController;
   late DateTime _selectedDate;
-  late String _selectedCategory;
+  String? _selectedCategory;
   late bool _isRecurring;
   late bool _isSubscription;
   late TransactionKind _transactionKind;
@@ -43,7 +46,6 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
     _notesController =
         TextEditingController(text: widget.transaction.notes ?? '');
     _selectedDate = widget.transaction.date;
-    _selectedCategory = widget.transaction.category ?? 'Uncategorized';
     _isRecurring = widget.transaction.isRecurring;
     _isSubscription = widget.transaction.isSubscription;
     _transactionKind = widget.transaction.kind;
@@ -72,7 +74,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
     }
   }
 
-  Future<void> _saveTransaction() async {
+  Future<void> _saveTransaction(String name, int? id) async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -87,10 +89,8 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
         ..merchantName = _merchantController.text.trim()
         ..amount = parseAmount(_amountController.text)!
         ..date = _selectedDate
-        ..categoryId = _selectedCategory == widget.transaction.category
-            ? widget.transaction.categoryId
-            : null
-        ..category = _selectedCategory
+        ..categoryId = id
+        ..category = name
         ..notes = _notesController.text.trim().isEmpty
             ? null
             : _notesController.text.trim()
@@ -105,6 +105,14 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
       await ref
           .read(transactionRepositoryProvider)
           .updateTransaction(updatedTransaction);
+      if (mounted &&
+          _selectedCategory != null &&
+          id != null &&
+          _transactionKind == TransactionKind.expense) {
+        await ref
+            .read(categorizationServiceProvider)
+            .updateUserMapping(updatedTransaction.merchantName, id);
+      }
 
       if (mounted) {
         Navigator.of(context).pop(true); // Return true to indicate success
@@ -119,8 +127,8 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
       debugPrint('Action fail: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Fixed-safe: $e'),
+          const SnackBar(
+            content: Text('Could not save your changes. Please try again.'),
             backgroundColor: Colors.red,
           ),
         );
@@ -137,6 +145,27 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context)!;
+    final book = MerchantCategories(ref);
+    final income = _transactionKind == TransactionKind.income;
+    final original = book.categories
+            .where((c) => c.id == widget.transaction.categoryId)
+            .firstOrNull
+            ?.name ??
+        widget.transaction.category;
+    final unchanged =
+        _merchantController.text.trim() == widget.transaction.merchantName &&
+            _transactionKind == widget.transaction.kind;
+    final suggestion =
+        income || unchanged ? null : book.suggest(_merchantController.text);
+    final current = _selectedCategory ??
+        suggestion ??
+        (unchanged ? original : null) ??
+        l.other;
+    final id = book.ids[current] ??
+        (unchanged && current == original
+            ? widget.transaction.categoryId
+            : null);
     final dateFormat = DateFormat('EEEE, MMMM d, y');
 
     return Scaffold(
@@ -157,7 +186,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
           else
             IconButton(
               icon: const Icon(Icons.check),
-              onPressed: _saveTransaction,
+              onPressed: _isSaving ? null : () => _saveTransaction(current, id),
               tooltip: 'Save',
             ),
         ],
@@ -197,6 +226,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
             // Merchant Name
             TextFormField(
               controller: _merchantController,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 labelText: 'Merchant Name',
                 border: OutlineInputBorder(),
@@ -254,90 +284,27 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
 
             const SizedBox(height: 16),
 
-            // Category
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.category),
-              ),
-              items: () {
-                // Predefined categories
-                final categories = [
-                  'Uncategorized',
-                  'Food & Dining',
-                  'Shopping',
-                  'Transportation',
-                  'Entertainment',
-                  'Bills & Utilities',
-                  'Healthcare',
-                  'Travel',
-                  'Other',
-                ];
-
-                // Add the current category if it's not in the list
-                if (!categories.contains(_selectedCategory)) {
-                  categories.add(_selectedCategory);
-                }
-
-                return categories.map((category) {
-                  return DropdownMenuItem(
-                    value: category,
-                    child: Text(category),
-                  );
-                }).toList();
-              }(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _selectedCategory = value;
-                  });
-                }
-              },
-            ),
-
+            CategoryField(
+                current: current,
+                choices:
+                    book.choices(l.other, income: income, current: current),
+                suggested: _selectedCategory == null && suggestion != null,
+                onChanged: (v) => setState(() => _selectedCategory = v)),
             const SizedBox(height: 16),
-
-            // Transaction Type
-            DropdownButtonFormField<TransactionKind>(
-              initialValue: _transactionKind,
-              decoration: const InputDecoration(
-                labelText: 'Type',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.swap_vert),
-              ),
-              items: TransactionKind.values.map((kind) {
-                return DropdownMenuItem(
-                  value: kind,
-                  child: Row(
-                    children: [
-                      Icon(
-                        kind == TransactionKind.income
-                            ? Icons.arrow_downward
-                            : Icons.arrow_upward,
-                        size: 16,
-                        color: kind == TransactionKind.income
-                            ? Colors.green
-                            : Colors.red,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(kind.name[0].toUpperCase() + kind.name.substring(1)),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _transactionKind = value;
-                  });
-                }
-              },
-            ),
-
-            const SizedBox(height: 24),
-
+            SegmentedButton<TransactionKind>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: TransactionKind.expense, label: Text(l.expense)),
+                  ButtonSegment(
+                      value: TransactionKind.income, label: Text(l.income))
+                ],
+                selected: {_transactionKind},
+                onSelectionChanged: (v) => setState(() {
+                      _transactionKind = v.single;
+                      _selectedCategory = null;
+                    })),
+            const SizedBox(height: 16),
             // Recurring Switch
             SwitchListTile(
               title: const Text('Recurring Transaction'),
@@ -383,7 +350,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
 
             // Save Button
             FilledButton.icon(
-              onPressed: _isSaving ? null : _saveTransaction,
+              onPressed: _isSaving ? null : () => _saveTransaction(current, id),
               icon: _isSaving
                   ? const SizedBox(
                       width: 20,
