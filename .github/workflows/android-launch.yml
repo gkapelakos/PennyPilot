@@ -26,9 +26,17 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           image="system-images;android-36;google_apis;x86_64"
           sdkmanager "$image" "emulator" >/dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n test -k "$image" -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > emulator.log 2>&1 &
-          timeout 180 adb wait-for-device || { tail -50 emulator.log; exit 1; }
+          ini=$(find "$HOME" -name test.ini -print -quit)
+          test -f "$ini"
+          export ANDROID_AVD_HOME=$(dirname "$ini")
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim > emulator.log 2>&1 &
+          sleep 6
+          kill -0 $! || { tail -50 emulator.log; exit 1; }
+          timeout 150 adb wait-for-device || { tail -50 emulator.log; exit 1; }
           timeout 240 adb shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
           adb shell input keyevent 82
           adb shell getprop ro.product.cpu.abilist
