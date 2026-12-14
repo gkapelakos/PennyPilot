@@ -176,6 +176,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                             ..merchantName = _result!.merchantName
                             ..rawMerchantName = _result!.rawMerchantName
                             ..amount = _result!.totalAmount
+                            ..currency = appCurrency
                             ..subtotalAmount = _result!.subtotalAmount
                             ..taxAmount = _result!.taxAmount
                             ..tipAmount = _result!.tipAmount

@@ -1,4 +1,7 @@
 {
+  "safeToday": "Διαθέσιμα σήμερα",
+  "budgetLeft": "Υπόλοιπο προϋπολογισμού",
+  "ledgerSearch": "Έμπορος, κατηγορία, σημειώσεις ή ποσό",
   "@@locale": "el",
   "appName": "PennyPilot",
   "demo": "ΔΟΚΙΜΗ",

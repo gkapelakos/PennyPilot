@@ -1,4 +1,7 @@
 {
+  "safeToday": "Heute verfügbar",
+  "budgetLeft": "Restbudget",
+  "ledgerSearch": "Händler, Kategorie, Notiz oder Betrag",
   "@@locale": "de",
   "appName": "PennyPilot",
   "demo": "DEMO",

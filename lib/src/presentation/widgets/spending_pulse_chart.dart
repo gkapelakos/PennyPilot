@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:pennypilot/src/presentation/providers/transactions_provider.dart';
+import '../providers/ledger_provider.dart';
+import '../providers/app_state_provider.dart';
 import 'package:intl/intl.dart';
 
 class SpendingPulseChart extends ConsumerWidget {
@@ -9,7 +10,8 @@ class SpendingPulseChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final transactionsAsync = ref.watch(recentTransactionsProvider);
+    final transactionsAsync = ref.watch(ledgerProvider);
+    final code = ref.watch(appStateProvider).currencyCode;
 
     return Card(
       elevation: 0,
@@ -29,12 +31,12 @@ class SpendingPulseChart extends ConsumerWidget {
               final now = DateTime.now();
               // Initialize last 7 days
               for (int i = 6; i >= 0; i--) {
-                final d = DateTime(now.year, now.month, now.day)
-                    .subtract(Duration(days: i));
+                final d = DateTime(now.year, now.month, now.day - i);
                 daily[d] = 0;
               }
               // Aggregate transactions by date
               for (final t in transactions) {
+                if (t.income || t.currency != code) continue;
                 final dateKey = DateTime(t.date.year, t.date.month, t.date.day);
                 if (daily.containsKey(dateKey)) {
                   daily[dateKey] = (daily[dateKey] ?? 0) + t.amount;

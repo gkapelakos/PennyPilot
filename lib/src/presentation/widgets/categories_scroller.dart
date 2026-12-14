@@ -1,94 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:pennypilot/src/presentation/providers/data_providers.dart';
-import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
+import '../../localization/generated/app_localizations.dart';
+import '../providers/ledger_provider.dart';
+import '../screens/transactions/transactions_screen.dart';
+import 'transaction_card.dart';
 
-class CategoriesScroller extends ConsumerWidget {
-  const CategoriesScroller({super.key});
+class CategoryBreakdown extends StatelessWidget {
+  final List<Entry> entries;
+  final DateTimeRange range;
+  const CategoryBreakdown(
+      {super.key, required this.entries, required this.range});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final transactionsAsync = ref.watch(recentTransactionsProvider);
-    final categoriesAsync = ref.watch(categoriesProvider);
-    final appCurrency = ref.watch(appStateProvider).currencyCode;
-    final currencySymbol = CurrencyInfo.getSymbol(appCurrency);
-
-    return categoriesAsync.when(
-      data: (categories) => transactionsAsync.when(
-        data: (transactions) {
-          final catMap = <int, double>{};
-          for (final t in transactions) {
-            if (t.categoryId != null) {
-              catMap[t.categoryId!] = (catMap[t.categoryId!] ?? 0) + t.amount;
-            }
-          }
-
-          final activeCats = categories
-              .where((c) => catMap.containsKey(c.id))
-              .toList()
-            ..sort((a, b) => (catMap[b.id] ?? 0).compareTo(catMap[a.id] ?? 0));
-
-          if (activeCats.isEmpty) return const SizedBox.shrink();
-
-          return SizedBox(
-            height: 100,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: activeCats.length,
-              itemBuilder: (context, index) {
-                final cat = activeCats[index];
-                final amount = catMap[cat.id]!;
-                return Container(
-                  width: 120,
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Theme.of(context).colorScheme.surfaceContainerHigh,
-                        Theme.of(context).colorScheme.surfaceContainer,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).shadowColor.withAlpha(8),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(cat.name,
-                          style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.bold),
-                          maxLines: 1),
-                      const SizedBox(height: 4),
-                      Text(
-                        NumberFormat.compactCurrency(
-                          symbol: currencySymbol,
-                        ).format(amount),
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary),
-                      ),
-                    ],
-                  ),
-                );
-              },
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context)!;
+    final groups = Totals.group(entries);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final group in groups.entries)
+        if (group.value.expenses > 0) ...[
+          const SizedBox(height: 28),
+          Text('${l.spendingByCategory} · ${group.key}',
+              style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          for (final item
+              in (group.value.byCategory.entries.toList()
+                ..sort((a, b) => b.value.compareTo(a.value))))
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => TransactionsScreen(
+                          range: range,
+                          category: item.key,
+                          currency: group.key))),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(item.key.isEmpty ? l.other : item.key,
+                              style: theme.textTheme.bodyLarge)),
+                      Text(money(context, item.value, group.key),
+                          style: theme.textTheme.titleSmall),
+                      const Icon(Icons.chevron_right, size: 18),
+                    ]),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                        value: (item.value / group.value.expenses).clamp(0, 1),
+                        borderRadius: BorderRadius.circular(4)),
+                  ])),
             ),
-          );
-        },
-        loading: () => const SizedBox.shrink(),
-        error: (e, s) => const SizedBox.shrink(),
-      ),
-      loading: () => const SizedBox.shrink(),
-      error: (e, s) => const SizedBox.shrink(),
-    );
+        ]
+    ]);
   }
 }

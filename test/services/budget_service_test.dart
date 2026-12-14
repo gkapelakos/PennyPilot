@@ -81,6 +81,34 @@ void main() {
       expect(result.dailySafeAmount, (1000 - 100 - 20) / remainingDays);
     });
 
+    test('Budget excludes income, other currencies and next month', () async {
+      final now = DateTime.now();
+      await service.setBudget(limitAmount: 500);
+      await isar.writeTxn(() async {
+        for (final (kind, code, day) in [
+          (TransactionKind.expense, 'EUR', now),
+          (TransactionKind.expense, 'USD', now),
+          (TransactionKind.income, 'EUR', now),
+          (TransactionKind.expense, 'EUR', DateTime(now.year, now.month + 1)),
+        ]) {
+          await isar.transactionModels.put(TransactionModel()
+            ..merchantName = 'Test'
+            ..amount = 20
+            ..kind = kind
+            ..currency = code
+            ..date = day
+            ..createdAt = now);
+        }
+      });
+      expect(
+          (await service.calculateSafeToSpend(currency: 'EUR')).spentSoFar, 20);
+      expect(
+          (await service.calculateSafeToSpend(
+                  currency: 'EUR', monthlyExpenses: 45))
+              .remainingMonthly,
+          455);
+    });
+
     test('calculateSafeToSpend returns isBudgetSet false when no budget',
         () async {
       final result = await service.calculateSafeToSpend();

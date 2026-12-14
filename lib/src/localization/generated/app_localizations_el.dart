@@ -9,6 +9,15 @@ class AppLocalizationsEl extends AppLocalizations {
   AppLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
+  String get safeToday => 'Διαθέσιμα σήμερα';
+
+  @override
+  String get budgetLeft => 'Υπόλοιπο προϋπολογισμού';
+
+  @override
+  String get ledgerSearch => 'Έμπορος, κατηγορία, σημειώσεις ή ποσό';
+
+  @override
   String get appName => 'PennyPilot';
 
   @override

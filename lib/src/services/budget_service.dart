@@ -98,7 +98,8 @@ class BudgetService {
   }
 
   /// Calculate "Safe-to-Spend" amount for the remainder of the month
-  Future<SafeToSpendResult> calculateSafeToSpend() async {
+  Future<SafeToSpendResult> calculateSafeToSpend(
+      {double? monthlyExpenses, String? currency}) async {
     final now = DateTime.now();
     final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
     final remainingDays = daysInMonth - now.day + 1;
@@ -113,14 +114,17 @@ class BudgetService {
       );
     }
 
-    // Get spending so far this month
-    final startOfMonth = DateTime(now.year, now.month, 1);
-    final transactions = await _isar.transactionModels
-        .filter()
-        .dateGreaterThan(startOfMonth.subtract(const Duration(seconds: 1)))
-        .findAll();
-
-    final spentSoFar = transactions.fold<double>(0, (sum, t) => sum + t.amount);
+    // The dashboard supplies both stores. Standalone callers only have Isar.
+    final spentSoFar = monthlyExpenses ??
+        (await _isar.transactionModels
+                .filter()
+                .dateBetween(DateTime(now.year, now.month),
+                    DateTime(now.year, now.month + 1),
+                    includeUpper: false)
+                .kindEqualTo(TransactionKind.expense)
+                .findAll())
+            .where((t) => currency == null || t.currency == currency)
+            .fold<double>(0, (sum, t) => sum + t.amount);
 
     // Get upcoming subscriptions for the remainder of the month
     final subscriptions = await _isar.subscriptionModels
@@ -130,8 +134,9 @@ class BudgetService {
             now, DateTime(now.year, now.month, daysInMonth, 23, 59, 59))
         .findAll();
 
-    final upcomingSubTotal =
-        subscriptions.fold<double>(0, (sum, s) => sum + s.amount);
+    final upcomingSubTotal = subscriptions
+        .where((s) => currency == null || s.currency == currency)
+        .fold<double>(0, (sum, s) => sum + s.amount);
 
     final totalLimit = totalBudget.limitAmount + totalBudget.carryOverAmount;
     final remainingMonthly = (totalLimit - spentSoFar - upcomingSubTotal)

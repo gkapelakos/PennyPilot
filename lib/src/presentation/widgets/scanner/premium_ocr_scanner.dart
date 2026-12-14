@@ -1,3 +1,4 @@
+import '../../providers/app_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -31,12 +32,14 @@ class _PremiumOCRScannerState extends ConsumerState<PremiumOCRScanner> {
         setState(() => _status = "Saving to database...");
 
         final db = ref.read(appDatabaseProvider);
+        final currency = ref.read(appStateProvider).currencyCode;
 
         // Save as a transaction
         await db.into(db.transactions).insert(
               TransactionsCompanion.insert(
                 merchantName: result.store?.value ?? "Unknown",
                 amount: result.total?.value ?? 0.0,
+                currency: drift.Value(currency),
                 date: result.timestamp,
                 isSubscription: drift.Value(false),
                 extractionConfidence:
@@ -48,7 +51,7 @@ class _PremiumOCRScannerState extends ConsumerState<PremiumOCRScanner> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
                 content: Text(
-                    "Captured ${result.store?.value ?? 'Receipt'} - \$${result.total?.value ?? '0.00'}")),
+                    "Captured ${result.store?.value ?? 'Receipt'} - $currency ${result.total?.value ?? '0.00'}")),
           );
         }
       }
