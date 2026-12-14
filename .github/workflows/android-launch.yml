@@ -1,0 +1,60 @@
+name: Android 16 launch test
+on:
+  push:
+    branches: [fix/android-startup-test]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49218337664
+          name: pennypilot-7mb-apk
+      - name: Fetch published build
+        run: |
+          curl -fsSL https://github.com/gkapelakos/PennyPilot/releases/download/alpha.2.4/pennypilot.apk -o previous.apk
+          echo 'd67f04a4831003d7c705c0bd1c1b52e5b27f08ab7de9b6ce04947b5c7914a381  previous.apk' | sha256sum -c -
+      - name: Start Android 16
+        run: |
+          sudo chown "$USER" /dev/kvm
+          image="system-images;android-36;google_apis;x86_64"
+          sdkmanager "$image" "emulator" >/dev/null
+          echo no | avdmanager create avd -n test -k "$image" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > emulator.log 2>&1 &
+          timeout 180 adb wait-for-device || { tail -50 emulator.log; exit 1; }
+          timeout 240 adb shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell getprop ro.product.cpu.abilist
+          adb shell getconf PAGE_SIZE
+      - name: Compare cold launches
+        run: |
+          pkg=com.example.pennypilot
+          for apk in previous.apk app-arm64-v8a-release.apk; do
+            adb install -r "$apk"
+            for attempt in 1 2; do
+              adb shell am force-stop "$pkg"
+              adb logcat -c
+              adb shell am start -W -n "$pkg/.MainActivity" || true
+              sleep 12
+              adb logcat -b crash -d | head -100 || true
+              adb logcat -d | grep -Ei 'flutter|pennypilot|fatal signal|unsatisfiedlink' | tail -50 || true
+              adb shell uiautomator dump /sdcard/ui.xml || true
+              adb shell cat /sdcard/ui.xml | head -c 2500 || true
+              adb exec-out screencap -p > "$apk-$attempt.png"
+              if ! adb shell pidof "$pkg"; then
+                if [ "$apk" != previous.apk ]; then exit 1; fi
+                break
+              fi
+            done
+            adb uninstall "$pkg"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-screens
+          path: '*.png'
