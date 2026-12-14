@@ -7,7 +7,7 @@ part of 'subscription_model.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetSubscriptionModelCollection on Isar {
   IsarCollection<SubscriptionModel> get subscriptionModels => this.collection();
@@ -17,11 +17,7 @@ const SubscriptionModelSchema = CollectionSchema(
   name: r'SubscriptionModel',
   id: 1910962846492805114,
   properties: {
-    r'amount': PropertySchema(
-      id: 0,
-      name: r'amount',
-      type: IsarType.double,
-    ),
+    r'amount': PropertySchema(id: 0, name: r'amount', type: IsarType.double),
     r'anomalies': PropertySchema(
       id: 1,
       name: r'anomalies',
@@ -84,16 +80,8 @@ const SubscriptionModelSchema = CollectionSchema(
       name: r'frequencyConsistency',
       type: IsarType.long,
     ),
-    r'isTrial': PropertySchema(
-      id: 13,
-      name: r'isTrial',
-      type: IsarType.bool,
-    ),
-    r'isZombie': PropertySchema(
-      id: 14,
-      name: r'isZombie',
-      type: IsarType.bool,
-    ),
+    r'isTrial': PropertySchema(id: 13, name: r'isTrial', type: IsarType.bool),
+    r'isZombie': PropertySchema(id: 14, name: r'isZombie', type: IsarType.bool),
     r'lastChargedDate': PropertySchema(
       id: 15,
       name: r'lastChargedDate',
@@ -115,11 +103,7 @@ const SubscriptionModelSchema = CollectionSchema(
       name: r'nextRenewalDate',
       type: IsarType.dateTime,
     ),
-    r'notes': PropertySchema(
-      id: 19,
-      name: r'notes',
-      type: IsarType.string,
-    ),
+    r'notes': PropertySchema(id: 19, name: r'notes', type: IsarType.string),
     r'priceHistoryJson': PropertySchema(
       id: 20,
       name: r'priceHistoryJson',
@@ -149,8 +133,9 @@ const SubscriptionModelSchema = CollectionSchema(
       id: 25,
       name: r'zombieReason',
       type: IsarType.string,
-    )
+    ),
   },
+
   estimateSize: _subscriptionModelEstimateSize,
   serialize: _subscriptionModelSerialize,
   deserialize: _subscriptionModelDeserialize,
@@ -167,7 +152,7 @@ const SubscriptionModelSchema = CollectionSchema(
           name: r'serviceName',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'firstSeenDate': IndexSchema(
@@ -180,7 +165,7 @@ const SubscriptionModelSchema = CollectionSchema(
           name: r'firstSeenDate',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
     ),
     r'createdAt': IndexSchema(
@@ -193,16 +178,17 @@ const SubscriptionModelSchema = CollectionSchema(
           name: r'createdAt',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _subscriptionModelGetId,
   getLinks: _subscriptionModelGetLinks,
   attach: _subscriptionModelAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _subscriptionModelEstimateSize(
@@ -303,12 +289,16 @@ SubscriptionModel _subscriptionModelDeserialize(
     createdAt: reader.readDateTime(offsets[6]),
     currency: reader.readStringOrNull(offsets[7]) ?? 'USD',
     cycleHistoryJson: reader.readStringOrNull(offsets[8]),
-    detectionSource: _SubscriptionModeldetectionSourceValueEnumMap[
-            reader.readByteOrNull(offsets[9])] ??
+    detectionSource:
+        _SubscriptionModeldetectionSourceValueEnumMap[reader.readByteOrNull(
+          offsets[9],
+        )] ??
         SubscriptionDetectionSource.manual,
     firstSeenDate: reader.readDateTime(offsets[10]),
-    frequency: _SubscriptionModelfrequencyValueEnumMap[
-            reader.readByteOrNull(offsets[11])] ??
+    frequency:
+        _SubscriptionModelfrequencyValueEnumMap[reader.readByteOrNull(
+          offsets[11],
+        )] ??
         SubscriptionFrequency.unknown,
     frequencyConsistency: reader.readLongOrNull(offsets[12]) ?? 100,
     id: id,
@@ -316,8 +306,10 @@ SubscriptionModel _subscriptionModelDeserialize(
     isZombie: reader.readBoolOrNull(offsets[14]) ?? false,
     lastChargedDate: reader.readDateTimeOrNull(offsets[15]),
     lastPriceHikePercent: reader.readDoubleOrNull(offsets[16]),
-    lifecycleState: _SubscriptionModellifecycleStateValueEnumMap[
-            reader.readByteOrNull(offsets[17])] ??
+    lifecycleState:
+        _SubscriptionModellifecycleStateValueEnumMap[reader.readByteOrNull(
+          offsets[17],
+        )] ??
         SubscriptionLifecycleState.active,
     nextRenewalDate: reader.readDateTime(offsets[18]),
     notes: reader.readStringOrNull(offsets[19]),
@@ -357,15 +349,18 @@ P _subscriptionModelDeserializeProp<P>(
     case 8:
       return (reader.readStringOrNull(offset)) as P;
     case 9:
-      return (_SubscriptionModeldetectionSourceValueEnumMap[
-              reader.readByteOrNull(offset)] ??
-          SubscriptionDetectionSource.manual) as P;
+      return (_SubscriptionModeldetectionSourceValueEnumMap[reader
+                  .readByteOrNull(offset)] ??
+              SubscriptionDetectionSource.manual)
+          as P;
     case 10:
       return (reader.readDateTime(offset)) as P;
     case 11:
-      return (_SubscriptionModelfrequencyValueEnumMap[
-              reader.readByteOrNull(offset)] ??
-          SubscriptionFrequency.unknown) as P;
+      return (_SubscriptionModelfrequencyValueEnumMap[reader.readByteOrNull(
+                offset,
+              )] ??
+              SubscriptionFrequency.unknown)
+          as P;
     case 12:
       return (reader.readLongOrNull(offset) ?? 100) as P;
     case 13:
@@ -377,9 +372,10 @@ P _subscriptionModelDeserializeProp<P>(
     case 16:
       return (reader.readDoubleOrNull(offset)) as P;
     case 17:
-      return (_SubscriptionModellifecycleStateValueEnumMap[
-              reader.readByteOrNull(offset)] ??
-          SubscriptionLifecycleState.active) as P;
+      return (_SubscriptionModellifecycleStateValueEnumMap[reader
+                  .readByteOrNull(offset)] ??
+              SubscriptionLifecycleState.active)
+          as P;
     case 18:
       return (reader.readDateTime(offset)) as P;
     case 19:
@@ -451,12 +447,16 @@ Id _subscriptionModelGetId(SubscriptionModel object) {
 }
 
 List<IsarLinkBase<dynamic>> _subscriptionModelGetLinks(
-    SubscriptionModel object) {
+  SubscriptionModel object,
+) {
   return [];
 }
 
 void _subscriptionModelAttach(
-    IsarCollection<dynamic> col, Id id, SubscriptionModel object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  SubscriptionModel object,
+) {
   object.id = id;
 }
 
@@ -469,7 +469,7 @@ extension SubscriptionModelQueryWhereSort
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhere>
-      anyFirstSeenDate() {
+  anyFirstSeenDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'firstSeenDate'),
@@ -478,7 +478,7 @@ extension SubscriptionModelQueryWhereSort
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhere>
-      anyCreatedAt() {
+  anyCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'createdAt'),
@@ -490,17 +490,14 @@ extension SubscriptionModelQueryWhereSort
 extension SubscriptionModelQueryWhere
     on QueryBuilder<SubscriptionModel, SubscriptionModel, QWhereClause> {
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      idEqualTo(Id id) {
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -523,7 +520,7 @@ extension SubscriptionModelQueryWhere
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -532,7 +529,7 @@ extension SubscriptionModelQueryWhere
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -541,250 +538,279 @@ extension SubscriptionModelQueryWhere
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      idBetween(
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      serviceNameEqualTo(String serviceName) {
+  serviceNameEqualTo(String serviceName) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'serviceName',
-        value: [serviceName],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'serviceName',
+          value: [serviceName],
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      serviceNameNotEqualTo(String serviceName) {
+  serviceNameNotEqualTo(String serviceName) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'serviceName',
-              lower: [],
-              upper: [serviceName],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'serviceName',
-              lower: [serviceName],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'serviceName',
+                lower: [],
+                upper: [serviceName],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'serviceName',
+                lower: [serviceName],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'serviceName',
-              lower: [serviceName],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'serviceName',
-              lower: [],
-              upper: [serviceName],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'serviceName',
+                lower: [serviceName],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'serviceName',
+                lower: [],
+                upper: [serviceName],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      firstSeenDateEqualTo(DateTime firstSeenDate) {
+  firstSeenDateEqualTo(DateTime firstSeenDate) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'firstSeenDate',
-        value: [firstSeenDate],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'firstSeenDate',
+          value: [firstSeenDate],
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      firstSeenDateNotEqualTo(DateTime firstSeenDate) {
+  firstSeenDateNotEqualTo(DateTime firstSeenDate) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'firstSeenDate',
-              lower: [],
-              upper: [firstSeenDate],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'firstSeenDate',
-              lower: [firstSeenDate],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'firstSeenDate',
+                lower: [],
+                upper: [firstSeenDate],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'firstSeenDate',
+                lower: [firstSeenDate],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'firstSeenDate',
-              lower: [firstSeenDate],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'firstSeenDate',
-              lower: [],
-              upper: [firstSeenDate],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'firstSeenDate',
+                lower: [firstSeenDate],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'firstSeenDate',
+                lower: [],
+                upper: [firstSeenDate],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      firstSeenDateGreaterThan(
-    DateTime firstSeenDate, {
-    bool include = false,
-  }) {
+  firstSeenDateGreaterThan(DateTime firstSeenDate, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'firstSeenDate',
-        lower: [firstSeenDate],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'firstSeenDate',
+          lower: [firstSeenDate],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      firstSeenDateLessThan(
-    DateTime firstSeenDate, {
-    bool include = false,
-  }) {
+  firstSeenDateLessThan(DateTime firstSeenDate, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'firstSeenDate',
-        lower: [],
-        upper: [firstSeenDate],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'firstSeenDate',
+          lower: [],
+          upper: [firstSeenDate],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      firstSeenDateBetween(
+  firstSeenDateBetween(
     DateTime lowerFirstSeenDate,
     DateTime upperFirstSeenDate, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'firstSeenDate',
-        lower: [lowerFirstSeenDate],
-        includeLower: includeLower,
-        upper: [upperFirstSeenDate],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'firstSeenDate',
+          lower: [lowerFirstSeenDate],
+          includeLower: includeLower,
+          upper: [upperFirstSeenDate],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      createdAtEqualTo(DateTime createdAt) {
+  createdAtEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'createdAt',
-        value: [createdAt],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'createdAt', value: [createdAt]),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      createdAtNotEqualTo(DateTime createdAt) {
+  createdAtNotEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [],
-              upper: [createdAt],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [createdAt],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [],
+                upper: [createdAt],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [createdAt],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [createdAt],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [],
-              upper: [createdAt],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [createdAt],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [],
+                upper: [createdAt],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      createdAtGreaterThan(
-    DateTime createdAt, {
-    bool include = false,
-  }) {
+  createdAtGreaterThan(DateTime createdAt, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [createdAt],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [createdAt],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      createdAtLessThan(
-    DateTime createdAt, {
-    bool include = false,
-  }) {
+  createdAtLessThan(DateTime createdAt, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [],
-        upper: [createdAt],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [],
+          upper: [createdAt],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterWhereClause>
-      createdAtBetween(
+  createdAtBetween(
     DateTime lowerCreatedAt,
     DateTime upperCreatedAt, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [lowerCreatedAt],
-        includeLower: includeLower,
-        upper: [upperCreatedAt],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [lowerCreatedAt],
+          includeLower: includeLower,
+          upper: [upperCreatedAt],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -792,53 +818,59 @@ extension SubscriptionModelQueryWhere
 extension SubscriptionModelQueryFilter
     on QueryBuilder<SubscriptionModel, SubscriptionModel, QFilterCondition> {
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      amountEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  amountEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      amountGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      amountLessThan(
+  amountGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'amount',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      amountBetween(
+  amountLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'amount',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  amountBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -846,65 +878,71 @@ extension SubscriptionModelQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'amount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'amount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  anomaliesElementEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementLessThan(
+  anomaliesElementGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementBetween(
+  anomaliesElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesElementBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -912,160 +950,126 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'anomalies',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'anomalies',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'anomalies',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'anomalies',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'anomalies',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'anomalies',
-        length,
-        true,
-        length,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'anomalies',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesIsEmpty() {
+  anomaliesElementStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'anomalies',
-        0,
-        true,
-        0,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesIsNotEmpty() {
+  anomaliesElementEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'anomalies',
-        0,
-        false,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
+  anomaliesElementContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'anomalies',
-        0,
-        true,
-        length,
-        include,
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'anomalies',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
+  anomaliesElementMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'anomalies',
-        length,
-        include,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'anomalies',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      anomaliesLengthBetween(
+  anomaliesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'anomalies', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'anomalies', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'anomalies', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'anomalies', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'anomalies', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'anomalies', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'anomalies', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  anomaliesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -1083,71 +1087,80 @@ extension SubscriptionModelQueryFilter
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesIsNull() {
+  averageDaysBetweenChargesIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'averageDaysBetweenCharges',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'averageDaysBetweenCharges'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesIsNotNull() {
+  averageDaysBetweenChargesIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'averageDaysBetweenCharges',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'averageDaysBetweenCharges'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesEqualTo(
+  averageDaysBetweenChargesEqualTo(
     double? value, {
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'averageDaysBetweenCharges',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'averageDaysBetweenCharges',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'averageDaysBetweenCharges',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesLessThan(
+  averageDaysBetweenChargesGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'averageDaysBetweenCharges',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'averageDaysBetweenCharges',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      averageDaysBetweenChargesBetween(
+  averageDaysBetweenChargesLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'averageDaysBetweenCharges',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  averageDaysBetweenChargesBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -1155,83 +1168,89 @@ extension SubscriptionModelQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'averageDaysBetweenCharges',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'averageDaysBetweenCharges',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIsNull() {
+  categoryIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'category',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'category'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIsNotNull() {
+  categoryIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'category',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'category'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  categoryEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryLessThan(
+  categoryGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryBetween(
+  categoryLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  categoryBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1239,321 +1258,323 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'category',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'category',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  categoryStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  categoryEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryContains(String value, {bool caseSensitive = true}) {
+  categoryContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'category',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'category',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryMatches(String pattern, {bool caseSensitive = true}) {
+  categoryMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'category',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'category',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIsEmpty() {
+  categoryIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'category',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'category', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIsNotEmpty() {
+  categoryIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'category',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'category', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdIsNull() {
+  categoryIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'categoryId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'categoryId'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdIsNotNull() {
+  categoryIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'categoryId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'categoryId'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdEqualTo(int? value) {
+  categoryIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'categoryId', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  categoryIdGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  categoryIdLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      categoryIdBetween(
+  categoryIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'categoryId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'categoryId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      chargeCountEqualTo(int value) {
+  chargeCountEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'chargeCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'chargeCount', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      chargeCountGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  chargeCountGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'chargeCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'chargeCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      chargeCountLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  chargeCountLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'chargeCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'chargeCount',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      chargeCountBetween(
+  chargeCountBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'chargeCount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'chargeCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      createdAtEqualTo(DateTime value) {
+  createdAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      createdAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      createdAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  createdAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      createdAtBetween(
+  createdAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'createdAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyLessThan(
+  currencyGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyBetween(
+  currencyLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  currencyBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1561,153 +1582,158 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'currency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'currency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyContains(String value, {bool caseSensitive = true}) {
+  currencyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyMatches(String pattern, {bool caseSensitive = true}) {
+  currencyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'currency',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'currency',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyIsEmpty() {
+  currencyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'currency', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      currencyIsNotEmpty() {
+  currencyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'currency', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonIsNull() {
+  cycleHistoryJsonIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'cycleHistoryJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'cycleHistoryJson'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonIsNotNull() {
+  cycleHistoryJsonIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'cycleHistoryJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'cycleHistoryJson'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  cycleHistoryJsonEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonLessThan(
+  cycleHistoryJsonGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonBetween(
+  cycleHistoryJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  cycleHistoryJsonBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1715,527 +1741,536 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'cycleHistoryJson',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cycleHistoryJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  cycleHistoryJsonStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  cycleHistoryJsonEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonContains(String value, {bool caseSensitive = true}) {
+  cycleHistoryJsonContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'cycleHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'cycleHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
+  cycleHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'cycleHistoryJson',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'cycleHistoryJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonIsEmpty() {
+  cycleHistoryJsonIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cycleHistoryJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cycleHistoryJson', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      cycleHistoryJsonIsNotEmpty() {
+  cycleHistoryJsonIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'cycleHistoryJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'cycleHistoryJson', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      detectionSourceEqualTo(SubscriptionDetectionSource value) {
+  detectionSourceEqualTo(SubscriptionDetectionSource value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'detectionSource',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'detectionSource', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      detectionSourceGreaterThan(
+  detectionSourceGreaterThan(
     SubscriptionDetectionSource value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'detectionSource',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detectionSource',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      detectionSourceLessThan(
+  detectionSourceLessThan(
     SubscriptionDetectionSource value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'detectionSource',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detectionSource',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      detectionSourceBetween(
+  detectionSourceBetween(
     SubscriptionDetectionSource lower,
     SubscriptionDetectionSource upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'detectionSource',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detectionSource',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      firstSeenDateEqualTo(DateTime value) {
+  firstSeenDateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'firstSeenDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'firstSeenDate', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      firstSeenDateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  firstSeenDateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'firstSeenDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'firstSeenDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      firstSeenDateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  firstSeenDateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'firstSeenDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'firstSeenDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      firstSeenDateBetween(
+  firstSeenDateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'firstSeenDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'firstSeenDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyEqualTo(SubscriptionFrequency value) {
+  frequencyEqualTo(SubscriptionFrequency value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'frequency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'frequency', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyGreaterThan(
-    SubscriptionFrequency value, {
-    bool include = false,
-  }) {
+  frequencyGreaterThan(SubscriptionFrequency value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'frequency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'frequency',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyLessThan(
-    SubscriptionFrequency value, {
-    bool include = false,
-  }) {
+  frequencyLessThan(SubscriptionFrequency value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'frequency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'frequency',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyBetween(
+  frequencyBetween(
     SubscriptionFrequency lower,
     SubscriptionFrequency upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'frequency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'frequency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyConsistencyEqualTo(int value) {
+  frequencyConsistencyEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'frequencyConsistency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'frequencyConsistency',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyConsistencyGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  frequencyConsistencyGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'frequencyConsistency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'frequencyConsistency',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyConsistencyLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  frequencyConsistencyLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'frequencyConsistency',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'frequencyConsistency',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      frequencyConsistencyBetween(
+  frequencyConsistencyBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'frequencyConsistency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'frequencyConsistency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      idEqualTo(Id value) {
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      idBetween(
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      isTrialEqualTo(bool value) {
+  isTrialEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isTrial',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isTrial', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      isZombieEqualTo(bool value) {
+  isZombieEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isZombie',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isZombie', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateIsNull() {
+  lastChargedDateIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastChargedDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'lastChargedDate'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateIsNotNull() {
+  lastChargedDateIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastChargedDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'lastChargedDate'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateEqualTo(DateTime? value) {
+  lastChargedDateEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastChargedDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lastChargedDate', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  lastChargedDateGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastChargedDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastChargedDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  lastChargedDateLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastChargedDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastChargedDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastChargedDateBetween(
+  lastChargedDateBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastChargedDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastChargedDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentIsNull() {
+  lastPriceHikePercentIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastPriceHikePercent',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'lastPriceHikePercent'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentIsNotNull() {
+  lastPriceHikePercentIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastPriceHikePercent',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'lastPriceHikePercent'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  lastPriceHikePercentEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastPriceHikePercent',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'lastPriceHikePercent',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastPriceHikePercent',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentLessThan(
+  lastPriceHikePercentGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastPriceHikePercent',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastPriceHikePercent',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lastPriceHikePercentBetween(
+  lastPriceHikePercentLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastPriceHikePercent',
+          value: value,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  lastPriceHikePercentBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -2243,195 +2278,205 @@ extension SubscriptionModelQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastPriceHikePercent',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastPriceHikePercent',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lifecycleStateEqualTo(SubscriptionLifecycleState value) {
+  lifecycleStateEqualTo(SubscriptionLifecycleState value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lifecycleState',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lifecycleState', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lifecycleStateGreaterThan(
+  lifecycleStateGreaterThan(
     SubscriptionLifecycleState value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lifecycleState',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lifecycleState',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lifecycleStateLessThan(
+  lifecycleStateLessThan(
     SubscriptionLifecycleState value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lifecycleState',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lifecycleState',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      lifecycleStateBetween(
+  lifecycleStateBetween(
     SubscriptionLifecycleState lower,
     SubscriptionLifecycleState upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lifecycleState',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lifecycleState',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      nextRenewalDateEqualTo(DateTime value) {
+  nextRenewalDateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'nextRenewalDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'nextRenewalDate', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      nextRenewalDateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  nextRenewalDateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'nextRenewalDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'nextRenewalDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      nextRenewalDateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  nextRenewalDateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'nextRenewalDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'nextRenewalDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      nextRenewalDateBetween(
+  nextRenewalDateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'nextRenewalDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'nextRenewalDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesIsNull() {
+  notesIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'notes',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'notes'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesIsNotNull() {
+  notesIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'notes',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'notes'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  notesEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesLessThan(
+  notesGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesBetween(
+  notesLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  notesBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2439,153 +2484,158 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'notes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'notes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notesStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notesEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesContains(String value, {bool caseSensitive = true}) {
+  notesContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'notes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesMatches(String pattern, {bool caseSensitive = true}) {
+  notesMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'notes',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'notes',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesIsEmpty() {
+  notesIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'notes', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      notesIsNotEmpty() {
+  notesIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'notes',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'notes', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonIsNull() {
+  priceHistoryJsonIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'priceHistoryJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'priceHistoryJson'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonIsNotNull() {
+  priceHistoryJsonIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'priceHistoryJson',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'priceHistoryJson'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  priceHistoryJsonEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonLessThan(
+  priceHistoryJsonGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonBetween(
+  priceHistoryJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  priceHistoryJsonBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2593,135 +2643,140 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'priceHistoryJson',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'priceHistoryJson',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  priceHistoryJsonStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  priceHistoryJsonEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonContains(String value, {bool caseSensitive = true}) {
+  priceHistoryJsonContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'priceHistoryJson',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'priceHistoryJson',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
+  priceHistoryJsonMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'priceHistoryJson',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'priceHistoryJson',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonIsEmpty() {
+  priceHistoryJsonIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'priceHistoryJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'priceHistoryJson', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      priceHistoryJsonIsNotEmpty() {
+  priceHistoryJsonIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'priceHistoryJson',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'priceHistoryJson', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  serviceNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameLessThan(
+  serviceNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameBetween(
+  serviceNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  serviceNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -2729,311 +2784,313 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'serviceName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'serviceName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  serviceNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  serviceNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameContains(String value, {bool caseSensitive = true}) {
+  serviceNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'serviceName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'serviceName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameMatches(String pattern, {bool caseSensitive = true}) {
+  serviceNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'serviceName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'serviceName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameIsEmpty() {
+  serviceNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'serviceName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'serviceName', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      serviceNameIsNotEmpty() {
+  serviceNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'serviceName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'serviceName', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateIsNull() {
+  trialEndDateIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'trialEndDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'trialEndDate'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateIsNotNull() {
+  trialEndDateIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'trialEndDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'trialEndDate'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateEqualTo(DateTime? value) {
+  trialEndDateEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'trialEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'trialEndDate', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  trialEndDateGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'trialEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'trialEndDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  trialEndDateLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'trialEndDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'trialEndDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      trialEndDateBetween(
+  trialEndDateBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'trialEndDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'trialEndDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtIsNull() {
+  updatedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'updatedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'updatedAt'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtIsNotNull() {
+  updatedAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'updatedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'updatedAt'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtEqualTo(DateTime? value) {
+  updatedAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'updatedAt', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  updatedAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  updatedAtLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'updatedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      updatedAtBetween(
+  updatedAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'updatedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'updatedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      userConfirmedEqualTo(bool value) {
+  userConfirmedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'userConfirmed',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'userConfirmed', value: value),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonIsNull() {
+  zombieReasonIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'zombieReason',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'zombieReason'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonIsNotNull() {
+  zombieReasonIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'zombieReason',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'zombieReason'),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  zombieReasonEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonLessThan(
+  zombieReasonGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonBetween(
+  zombieReasonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
+  zombieReasonBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -3041,84 +3098,86 @@ extension SubscriptionModelQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'zombieReason',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zombieReason',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  zombieReasonStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  zombieReasonEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonContains(String value, {bool caseSensitive = true}) {
+  zombieReasonContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'zombieReason',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'zombieReason',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonMatches(String pattern, {bool caseSensitive = true}) {
+  zombieReasonMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'zombieReason',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'zombieReason',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonIsEmpty() {
+  zombieReasonIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'zombieReason',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zombieReason', value: ''),
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterFilterCondition>
-      zombieReasonIsNotEmpty() {
+  zombieReasonIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'zombieReason',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'zombieReason', value: ''),
+      );
     });
   }
 }
@@ -3132,350 +3191,350 @@ extension SubscriptionModelQueryLinks
 extension SubscriptionModelQuerySortBy
     on QueryBuilder<SubscriptionModel, SubscriptionModel, QSortBy> {
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByAmount() {
+  sortByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByAmountDesc() {
+  sortByAmountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByAverageDaysBetweenCharges() {
+  sortByAverageDaysBetweenCharges() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageDaysBetweenCharges', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByAverageDaysBetweenChargesDesc() {
+  sortByAverageDaysBetweenChargesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageDaysBetweenCharges', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCategory() {
+  sortByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCategoryDesc() {
+  sortByCategoryDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCategoryId() {
+  sortByCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCategoryIdDesc() {
+  sortByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByChargeCount() {
+  sortByChargeCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'chargeCount', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByChargeCountDesc() {
+  sortByChargeCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'chargeCount', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCreatedAt() {
+  sortByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCreatedAtDesc() {
+  sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCurrency() {
+  sortByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCurrencyDesc() {
+  sortByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCycleHistoryJson() {
+  sortByCycleHistoryJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cycleHistoryJson', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByCycleHistoryJsonDesc() {
+  sortByCycleHistoryJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cycleHistoryJson', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByDetectionSource() {
+  sortByDetectionSource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'detectionSource', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByDetectionSourceDesc() {
+  sortByDetectionSourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'detectionSource', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFirstSeenDate() {
+  sortByFirstSeenDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'firstSeenDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFirstSeenDateDesc() {
+  sortByFirstSeenDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'firstSeenDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFrequency() {
+  sortByFrequency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFrequencyDesc() {
+  sortByFrequencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFrequencyConsistency() {
+  sortByFrequencyConsistency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequencyConsistency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByFrequencyConsistencyDesc() {
+  sortByFrequencyConsistencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequencyConsistency', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByIsTrial() {
+  sortByIsTrial() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTrial', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByIsTrialDesc() {
+  sortByIsTrialDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTrial', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByIsZombie() {
+  sortByIsZombie() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isZombie', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByIsZombieDesc() {
+  sortByIsZombieDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isZombie', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLastChargedDate() {
+  sortByLastChargedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastChargedDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLastChargedDateDesc() {
+  sortByLastChargedDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastChargedDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLastPriceHikePercent() {
+  sortByLastPriceHikePercent() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastPriceHikePercent', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLastPriceHikePercentDesc() {
+  sortByLastPriceHikePercentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastPriceHikePercent', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLifecycleState() {
+  sortByLifecycleState() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lifecycleState', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByLifecycleStateDesc() {
+  sortByLifecycleStateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lifecycleState', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByNextRenewalDate() {
+  sortByNextRenewalDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'nextRenewalDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByNextRenewalDateDesc() {
+  sortByNextRenewalDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'nextRenewalDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByNotes() {
+  sortByNotes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByNotesDesc() {
+  sortByNotesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByPriceHistoryJson() {
+  sortByPriceHistoryJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceHistoryJson', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByPriceHistoryJsonDesc() {
+  sortByPriceHistoryJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceHistoryJson', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByServiceName() {
+  sortByServiceName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceName', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByServiceNameDesc() {
+  sortByServiceNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceName', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByTrialEndDate() {
+  sortByTrialEndDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trialEndDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByTrialEndDateDesc() {
+  sortByTrialEndDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trialEndDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByUpdatedAt() {
+  sortByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByUpdatedAtDesc() {
+  sortByUpdatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByUserConfirmed() {
+  sortByUserConfirmed() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userConfirmed', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByUserConfirmedDesc() {
+  sortByUserConfirmedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userConfirmed', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByZombieReason() {
+  sortByZombieReason() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zombieReason', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      sortByZombieReasonDesc() {
+  sortByZombieReasonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zombieReason', Sort.desc);
     });
@@ -3485,168 +3544,168 @@ extension SubscriptionModelQuerySortBy
 extension SubscriptionModelQuerySortThenBy
     on QueryBuilder<SubscriptionModel, SubscriptionModel, QSortThenBy> {
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByAmount() {
+  thenByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByAmountDesc() {
+  thenByAmountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByAverageDaysBetweenCharges() {
+  thenByAverageDaysBetweenCharges() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageDaysBetweenCharges', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByAverageDaysBetweenChargesDesc() {
+  thenByAverageDaysBetweenChargesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'averageDaysBetweenCharges', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCategory() {
+  thenByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCategoryDesc() {
+  thenByCategoryDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCategoryId() {
+  thenByCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCategoryIdDesc() {
+  thenByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByChargeCount() {
+  thenByChargeCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'chargeCount', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByChargeCountDesc() {
+  thenByChargeCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'chargeCount', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCreatedAt() {
+  thenByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCreatedAtDesc() {
+  thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCurrency() {
+  thenByCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCurrencyDesc() {
+  thenByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCycleHistoryJson() {
+  thenByCycleHistoryJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cycleHistoryJson', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByCycleHistoryJsonDesc() {
+  thenByCycleHistoryJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cycleHistoryJson', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByDetectionSource() {
+  thenByDetectionSource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'detectionSource', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByDetectionSourceDesc() {
+  thenByDetectionSourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'detectionSource', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFirstSeenDate() {
+  thenByFirstSeenDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'firstSeenDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFirstSeenDateDesc() {
+  thenByFirstSeenDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'firstSeenDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFrequency() {
+  thenByFrequency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFrequencyDesc() {
+  thenByFrequencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFrequencyConsistency() {
+  thenByFrequencyConsistency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequencyConsistency', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByFrequencyConsistencyDesc() {
+  thenByFrequencyConsistencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequencyConsistency', Sort.desc);
     });
@@ -3659,189 +3718,189 @@ extension SubscriptionModelQuerySortThenBy
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByIsTrial() {
+  thenByIsTrial() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTrial', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByIsTrialDesc() {
+  thenByIsTrialDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTrial', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByIsZombie() {
+  thenByIsZombie() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isZombie', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByIsZombieDesc() {
+  thenByIsZombieDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isZombie', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLastChargedDate() {
+  thenByLastChargedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastChargedDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLastChargedDateDesc() {
+  thenByLastChargedDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastChargedDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLastPriceHikePercent() {
+  thenByLastPriceHikePercent() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastPriceHikePercent', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLastPriceHikePercentDesc() {
+  thenByLastPriceHikePercentDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastPriceHikePercent', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLifecycleState() {
+  thenByLifecycleState() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lifecycleState', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByLifecycleStateDesc() {
+  thenByLifecycleStateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lifecycleState', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByNextRenewalDate() {
+  thenByNextRenewalDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'nextRenewalDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByNextRenewalDateDesc() {
+  thenByNextRenewalDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'nextRenewalDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByNotes() {
+  thenByNotes() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByNotesDesc() {
+  thenByNotesDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notes', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByPriceHistoryJson() {
+  thenByPriceHistoryJson() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceHistoryJson', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByPriceHistoryJsonDesc() {
+  thenByPriceHistoryJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceHistoryJson', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByServiceName() {
+  thenByServiceName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceName', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByServiceNameDesc() {
+  thenByServiceNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceName', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByTrialEndDate() {
+  thenByTrialEndDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trialEndDate', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByTrialEndDateDesc() {
+  thenByTrialEndDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trialEndDate', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByUpdatedAt() {
+  thenByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByUpdatedAtDesc() {
+  thenByUpdatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByUserConfirmed() {
+  thenByUserConfirmed() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userConfirmed', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByUserConfirmedDesc() {
+  thenByUserConfirmedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userConfirmed', Sort.desc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByZombieReason() {
+  thenByZombieReason() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zombieReason', Sort.asc);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QAfterSortBy>
-      thenByZombieReasonDesc() {
+  thenByZombieReasonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'zombieReason', Sort.desc);
     });
@@ -3851,184 +3910,188 @@ extension SubscriptionModelQuerySortThenBy
 extension SubscriptionModelQueryWhereDistinct
     on QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct> {
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByAmount() {
+  distinctByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'amount');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByAnomalies() {
+  distinctByAnomalies() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'anomalies');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByAverageDaysBetweenCharges() {
+  distinctByAverageDaysBetweenCharges() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'averageDaysBetweenCharges');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByCategory({bool caseSensitive = true}) {
+  distinctByCategory({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'category', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByCategoryId() {
+  distinctByCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'categoryId');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByChargeCount() {
+  distinctByChargeCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'chargeCount');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByCreatedAt() {
+  distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'createdAt');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByCurrency({bool caseSensitive = true}) {
+  distinctByCurrency({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'currency', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByCycleHistoryJson({bool caseSensitive = true}) {
+  distinctByCycleHistoryJson({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'cycleHistoryJson',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'cycleHistoryJson',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByDetectionSource() {
+  distinctByDetectionSource() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'detectionSource');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByFirstSeenDate() {
+  distinctByFirstSeenDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'firstSeenDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByFrequency() {
+  distinctByFrequency() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'frequency');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByFrequencyConsistency() {
+  distinctByFrequencyConsistency() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'frequencyConsistency');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByIsTrial() {
+  distinctByIsTrial() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isTrial');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByIsZombie() {
+  distinctByIsZombie() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isZombie');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByLastChargedDate() {
+  distinctByLastChargedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastChargedDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByLastPriceHikePercent() {
+  distinctByLastPriceHikePercent() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastPriceHikePercent');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByLifecycleState() {
+  distinctByLifecycleState() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lifecycleState');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByNextRenewalDate() {
+  distinctByNextRenewalDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'nextRenewalDate');
     });
   }
 
-  QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct> distinctByNotes(
-      {bool caseSensitive = true}) {
+  QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
+  distinctByNotes({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notes', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByPriceHistoryJson({bool caseSensitive = true}) {
+  distinctByPriceHistoryJson({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'priceHistoryJson',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'priceHistoryJson',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByServiceName({bool caseSensitive = true}) {
+  distinctByServiceName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'serviceName', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByTrialEndDate() {
+  distinctByTrialEndDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'trialEndDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByUpdatedAt() {
+  distinctByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'updatedAt');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByUserConfirmed() {
+  distinctByUserConfirmed() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'userConfirmed');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionModel, QDistinct>
-      distinctByZombieReason({bool caseSensitive = true}) {
+  distinctByZombieReason({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'zombieReason', caseSensitive: caseSensitive);
     });
@@ -4050,21 +4113,21 @@ extension SubscriptionModelQueryProperty
   }
 
   QueryBuilder<SubscriptionModel, List<String>, QQueryOperations>
-      anomaliesProperty() {
+  anomaliesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'anomalies');
     });
   }
 
   QueryBuilder<SubscriptionModel, double?, QQueryOperations>
-      averageDaysBetweenChargesProperty() {
+  averageDaysBetweenChargesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'averageDaysBetweenCharges');
     });
   }
 
   QueryBuilder<SubscriptionModel, String?, QQueryOperations>
-      categoryProperty() {
+  categoryProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'category');
     });
@@ -4083,7 +4146,7 @@ extension SubscriptionModelQueryProperty
   }
 
   QueryBuilder<SubscriptionModel, DateTime, QQueryOperations>
-      createdAtProperty() {
+  createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
     });
@@ -4096,35 +4159,35 @@ extension SubscriptionModelQueryProperty
   }
 
   QueryBuilder<SubscriptionModel, String?, QQueryOperations>
-      cycleHistoryJsonProperty() {
+  cycleHistoryJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'cycleHistoryJson');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionDetectionSource, QQueryOperations>
-      detectionSourceProperty() {
+  detectionSourceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'detectionSource');
     });
   }
 
   QueryBuilder<SubscriptionModel, DateTime, QQueryOperations>
-      firstSeenDateProperty() {
+  firstSeenDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'firstSeenDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionFrequency, QQueryOperations>
-      frequencyProperty() {
+  frequencyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'frequency');
     });
   }
 
   QueryBuilder<SubscriptionModel, int, QQueryOperations>
-      frequencyConsistencyProperty() {
+  frequencyConsistencyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'frequencyConsistency');
     });
@@ -4143,28 +4206,28 @@ extension SubscriptionModelQueryProperty
   }
 
   QueryBuilder<SubscriptionModel, DateTime?, QQueryOperations>
-      lastChargedDateProperty() {
+  lastChargedDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastChargedDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, double?, QQueryOperations>
-      lastPriceHikePercentProperty() {
+  lastPriceHikePercentProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastPriceHikePercent');
     });
   }
 
   QueryBuilder<SubscriptionModel, SubscriptionLifecycleState, QQueryOperations>
-      lifecycleStateProperty() {
+  lifecycleStateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lifecycleState');
     });
   }
 
   QueryBuilder<SubscriptionModel, DateTime, QQueryOperations>
-      nextRenewalDateProperty() {
+  nextRenewalDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'nextRenewalDate');
     });
@@ -4177,42 +4240,42 @@ extension SubscriptionModelQueryProperty
   }
 
   QueryBuilder<SubscriptionModel, String?, QQueryOperations>
-      priceHistoryJsonProperty() {
+  priceHistoryJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'priceHistoryJson');
     });
   }
 
   QueryBuilder<SubscriptionModel, String, QQueryOperations>
-      serviceNameProperty() {
+  serviceNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'serviceName');
     });
   }
 
   QueryBuilder<SubscriptionModel, DateTime?, QQueryOperations>
-      trialEndDateProperty() {
+  trialEndDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'trialEndDate');
     });
   }
 
   QueryBuilder<SubscriptionModel, DateTime?, QQueryOperations>
-      updatedAtProperty() {
+  updatedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'updatedAt');
     });
   }
 
   QueryBuilder<SubscriptionModel, bool, QQueryOperations>
-      userConfirmedProperty() {
+  userConfirmedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'userConfirmed');
     });
   }
 
   QueryBuilder<SubscriptionModel, String?, QQueryOperations>
-      zombieReasonProperty() {
+  zombieReasonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'zombieReason');
     });

@@ -1,7 +1,7 @@
 name: pennypilot
 description: A local-first personal finance tracker.
 publish_to: 'none'
-version: 2.0.0-alpha.2.3+5
+version: 2.0.0-alpha.2.5+6
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -18,8 +18,8 @@ dependencies:
   flutter_hooks: ^0.21.1
   riverpod_annotation: any
   drift: 2.18.0
-  isar: ^3.1.0+1
-  isar_flutter_libs: ^3.1.0+1
+  isar_community: 3.4.1
+  isar_community_flutter_libs: 3.4.1
   path_provider: ^2.1.1
   google_fonts: ^6.1.0
   intl: ^0.20.2
@@ -65,7 +65,6 @@ dev_dependencies:
   mockito: any
   mocktail: any
   riverpod_generator: any
-  isar_generator: ^3.1.0+1
   drift_dev: 2.18.0
   json_serializable: any
   flutter_launcher_icons: any

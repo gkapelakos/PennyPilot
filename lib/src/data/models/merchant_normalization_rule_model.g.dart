@@ -7,11 +7,11 @@ part of 'merchant_normalization_rule_model.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetMerchantNormalizationRuleModelCollection on Isar {
   IsarCollection<MerchantNormalizationRuleModel>
-      get merchantNormalizationRuleModels => this.collection();
+  get merchantNormalizationRuleModels => this.collection();
 }
 
 const MerchantNormalizationRuleModelSchema = CollectionSchema(
@@ -54,17 +54,14 @@ const MerchantNormalizationRuleModelSchema = CollectionSchema(
       name: r'normalizedName',
       type: IsarType.string,
     ),
-    r'rawName': PropertySchema(
-      id: 7,
-      name: r'rawName',
-      type: IsarType.string,
-    ),
+    r'rawName': PropertySchema(id: 7, name: r'rawName', type: IsarType.string),
     r'usageCount': PropertySchema(
       id: 8,
       name: r'usageCount',
       type: IsarType.long,
-    )
+    ),
   },
+
   estimateSize: _merchantNormalizationRuleModelEstimateSize,
   serialize: _merchantNormalizationRuleModelSerialize,
   deserialize: _merchantNormalizationRuleModelDeserialize,
@@ -81,7 +78,7 @@ const MerchantNormalizationRuleModelSchema = CollectionSchema(
           name: r'rawName',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
     ),
     r'createdAt': IndexSchema(
@@ -94,16 +91,17 @@ const MerchantNormalizationRuleModelSchema = CollectionSchema(
           name: r'createdAt',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _merchantNormalizationRuleModelGetId,
   getLinks: _merchantNormalizationRuleModelGetLinks,
   attach: _merchantNormalizationRuleModelAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _merchantNormalizationRuleModelEstimateSize(
@@ -147,8 +145,9 @@ MerchantNormalizationRuleModel _merchantNormalizationRuleModelDeserialize(
   object.isSystemRule = reader.readBool(offsets[2]);
   object.isUserDefined = reader.readBool(offsets[3]);
   object.lastUsedAt = reader.readDateTimeOrNull(offsets[4]);
-  object.matchType = _MerchantNormalizationRuleModelmatchTypeValueEnumMap[
-          reader.readByteOrNull(offsets[5])] ??
+  object.matchType =
+      _MerchantNormalizationRuleModelmatchTypeValueEnumMap[reader
+          .readByteOrNull(offsets[5])] ??
       MatchType.exact;
   object.normalizedName = reader.readString(offsets[6]);
   object.rawName = reader.readString(offsets[7]);
@@ -174,9 +173,10 @@ P _merchantNormalizationRuleModelDeserializeProp<P>(
     case 4:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 5:
-      return (_MerchantNormalizationRuleModelmatchTypeValueEnumMap[
-              reader.readByteOrNull(offset)] ??
-          MatchType.exact) as P;
+      return (_MerchantNormalizationRuleModelmatchTypeValueEnumMap[reader
+                  .readByteOrNull(offset)] ??
+              MatchType.exact)
+          as P;
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
@@ -206,26 +206,43 @@ Id _merchantNormalizationRuleModelGetId(MerchantNormalizationRuleModel object) {
 }
 
 List<IsarLinkBase<dynamic>> _merchantNormalizationRuleModelGetLinks(
-    MerchantNormalizationRuleModel object) {
+  MerchantNormalizationRuleModel object,
+) {
   return [];
 }
 
 void _merchantNormalizationRuleModelAttach(
-    IsarCollection<dynamic> col, Id id, MerchantNormalizationRuleModel object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  MerchantNormalizationRuleModel object,
+) {
   object.id = id;
 }
 
-extension MerchantNormalizationRuleModelQueryWhereSort on QueryBuilder<
-    MerchantNormalizationRuleModel, MerchantNormalizationRuleModel, QWhere> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhere> anyId() {
+extension MerchantNormalizationRuleModelQueryWhereSort
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QWhere
+        > {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhere
+  >
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhere> anyCreatedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhere
+  >
+  anyCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'createdAt'),
@@ -234,22 +251,30 @@ extension MerchantNormalizationRuleModelQueryWhereSort on QueryBuilder<
   }
 }
 
-extension MerchantNormalizationRuleModelQueryWhere on QueryBuilder<
+extension MerchantNormalizationRuleModelQueryWhere
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QWhereClause
+        > {
+  QueryBuilder<
     MerchantNormalizationRuleModel,
     MerchantNormalizationRuleModel,
-    QWhereClause> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> idEqualTo(Id id) {
+    QAfterWhereClause
+  >
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> idNotEqualTo(Id id) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -271,8 +296,12 @@ extension MerchantNormalizationRuleModelQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> idGreaterThan(Id id, {bool include = false}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -280,8 +309,12 @@ extension MerchantNormalizationRuleModelQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> idLessThan(Id id, {bool include = false}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -289,532 +322,691 @@ extension MerchantNormalizationRuleModelQueryWhere on QueryBuilder<
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> idBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> rawNameEqualTo(String rawName) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  rawNameEqualTo(String rawName) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'rawName',
-        value: [rawName],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'rawName', value: [rawName]),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> rawNameNotEqualTo(String rawName) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  rawNameNotEqualTo(String rawName) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'rawName',
-              lower: [],
-              upper: [rawName],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'rawName',
-              lower: [rawName],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawName',
+                lower: [],
+                upper: [rawName],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawName',
+                lower: [rawName],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'rawName',
-              lower: [rawName],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'rawName',
-              lower: [],
-              upper: [rawName],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawName',
+                lower: [rawName],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'rawName',
+                lower: [],
+                upper: [rawName],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> createdAtEqualTo(DateTime createdAt) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  createdAtEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'createdAt',
-        value: [createdAt],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'createdAt', value: [createdAt]),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> createdAtNotEqualTo(DateTime createdAt) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  createdAtNotEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [],
-              upper: [createdAt],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [createdAt],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [],
+                upper: [createdAt],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [createdAt],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [createdAt],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'createdAt',
-              lower: [],
-              upper: [createdAt],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [createdAt],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'createdAt',
+                lower: [],
+                upper: [createdAt],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> createdAtGreaterThan(
-    DateTime createdAt, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  createdAtGreaterThan(DateTime createdAt, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [createdAt],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [createdAt],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> createdAtLessThan(
-    DateTime createdAt, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  createdAtLessThan(DateTime createdAt, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [],
-        upper: [createdAt],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [],
+          upper: [createdAt],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterWhereClause> createdAtBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterWhereClause
+  >
+  createdAtBetween(
     DateTime lowerCreatedAt,
     DateTime upperCreatedAt, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'createdAt',
-        lower: [lowerCreatedAt],
-        includeLower: includeLower,
-        upper: [upperCreatedAt],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'createdAt',
+          lower: [lowerCreatedAt],
+          includeLower: includeLower,
+          upper: [upperCreatedAt],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
 
-extension MerchantNormalizationRuleModelQueryFilter on QueryBuilder<
+extension MerchantNormalizationRuleModelQueryFilter
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QFilterCondition
+        > {
+  QueryBuilder<
     MerchantNormalizationRuleModel,
     MerchantNormalizationRuleModel,
-    QFilterCondition> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> confidenceEqualTo(int value) {
+    QAfterFilterCondition
+  >
+  confidenceEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'confidence',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'confidence', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> confidenceGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  confidenceGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'confidence',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'confidence',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> confidenceLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  confidenceLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'confidence',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'confidence',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> confidenceBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  confidenceBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'confidence',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'confidence',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> createdAtEqualTo(DateTime value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  createdAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> createdAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> createdAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  createdAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'createdAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> createdAtBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  createdAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'createdAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> idEqualTo(Id value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> idBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> isSystemRuleEqualTo(bool value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  isSystemRuleEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isSystemRule',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isSystemRule', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> isUserDefinedEqualTo(bool value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  isUserDefinedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isUserDefined',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isUserDefined', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtIsNull() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastUsedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'lastUsedAt'),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtIsNotNull() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastUsedAt',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'lastUsedAt'),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtEqualTo(DateTime? value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastUsedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lastUsedAt', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastUsedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastUsedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastUsedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastUsedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> lastUsedAtBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  lastUsedAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastUsedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastUsedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> matchTypeEqualTo(MatchType value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  matchTypeEqualTo(MatchType value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'matchType',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'matchType', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> matchTypeGreaterThan(
-    MatchType value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  matchTypeGreaterThan(MatchType value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'matchType',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'matchType',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> matchTypeLessThan(
-    MatchType value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  matchTypeLessThan(MatchType value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'matchType',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'matchType',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> matchTypeBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  matchTypeBetween(
     MatchType lower,
     MatchType upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'matchType',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'matchType',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameLessThan(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -822,137 +1014,180 @@ extension MerchantNormalizationRuleModelQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'normalizedName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'normalizedName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-          QAfterFilterCondition>
-      normalizedNameContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'normalizedName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'normalizedName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-          QAfterFilterCondition>
-      normalizedNameMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'normalizedName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'normalizedName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameIsEmpty() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'normalizedName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'normalizedName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> normalizedNameIsNotEmpty() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  normalizedNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'normalizedName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'normalizedName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameGreaterThan(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameLessThan(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -960,566 +1195,817 @@ extension MerchantNormalizationRuleModelQueryFilter on QueryBuilder<
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'rawName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'rawName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-          QAfterFilterCondition>
-      rawNameContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'rawName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'rawName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-          QAfterFilterCondition>
-      rawNameMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'rawName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'rawName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameIsEmpty() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'rawName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'rawName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> rawNameIsNotEmpty() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  rawNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'rawName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'rawName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> usageCountEqualTo(int value) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  usageCountEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'usageCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'usageCount', value: value),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> usageCountGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  usageCountGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'usageCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'usageCount',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> usageCountLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  usageCountLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'usageCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'usageCount',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterFilterCondition> usageCountBetween(
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterFilterCondition
+  >
+  usageCountBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'usageCount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'usageCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
 
-extension MerchantNormalizationRuleModelQueryObject on QueryBuilder<
-    MerchantNormalizationRuleModel,
-    MerchantNormalizationRuleModel,
-    QFilterCondition> {}
+extension MerchantNormalizationRuleModelQueryObject
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QFilterCondition
+        > {}
 
-extension MerchantNormalizationRuleModelQueryLinks on QueryBuilder<
-    MerchantNormalizationRuleModel,
-    MerchantNormalizationRuleModel,
-    QFilterCondition> {}
+extension MerchantNormalizationRuleModelQueryLinks
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QFilterCondition
+        > {}
 
-extension MerchantNormalizationRuleModelQuerySortBy on QueryBuilder<
-    MerchantNormalizationRuleModel, MerchantNormalizationRuleModel, QSortBy> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByConfidence() {
+extension MerchantNormalizationRuleModelQuerySortBy
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QSortBy
+        > {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByConfidence() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByConfidenceDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByConfidenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByCreatedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByCreatedAtDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByIsSystemRule() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByIsSystemRule() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSystemRule', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByIsSystemRuleDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByIsSystemRuleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSystemRule', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByIsUserDefined() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByIsUserDefined() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isUserDefined', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByIsUserDefinedDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByIsUserDefinedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isUserDefined', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByLastUsedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByLastUsedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastUsedAt', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByLastUsedAtDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByLastUsedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastUsedAt', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByMatchType() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByMatchType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchType', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByMatchTypeDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByMatchTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchType', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByNormalizedName() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByNormalizedName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'normalizedName', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByNormalizedNameDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByNormalizedNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'normalizedName', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByRawName() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByRawName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawName', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByRawNameDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByRawNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawName', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByUsageCount() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByUsageCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usageCount', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> sortByUsageCountDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  sortByUsageCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usageCount', Sort.desc);
     });
   }
 }
 
-extension MerchantNormalizationRuleModelQuerySortThenBy on QueryBuilder<
+extension MerchantNormalizationRuleModelQuerySortThenBy
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QSortThenBy
+        > {
+  QueryBuilder<
     MerchantNormalizationRuleModel,
     MerchantNormalizationRuleModel,
-    QSortThenBy> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByConfidence() {
+    QAfterSortBy
+  >
+  thenByConfidence() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByConfidenceDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByConfidenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByCreatedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByCreatedAtDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenById() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByIdDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByIsSystemRule() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByIsSystemRule() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSystemRule', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByIsSystemRuleDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByIsSystemRuleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSystemRule', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByIsUserDefined() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByIsUserDefined() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isUserDefined', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByIsUserDefinedDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByIsUserDefinedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isUserDefined', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByLastUsedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByLastUsedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastUsedAt', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByLastUsedAtDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByLastUsedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastUsedAt', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByMatchType() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByMatchType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchType', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByMatchTypeDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByMatchTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchType', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByNormalizedName() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByNormalizedName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'normalizedName', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByNormalizedNameDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByNormalizedNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'normalizedName', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByRawName() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByRawName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawName', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByRawNameDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByRawNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'rawName', Sort.desc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByUsageCount() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByUsageCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usageCount', Sort.asc);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QAfterSortBy> thenByUsageCountDesc() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QAfterSortBy
+  >
+  thenByUsageCountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usageCount', Sort.desc);
     });
   }
 }
 
-extension MerchantNormalizationRuleModelQueryWhereDistinct on QueryBuilder<
-    MerchantNormalizationRuleModel, MerchantNormalizationRuleModel, QDistinct> {
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByConfidence() {
+extension MerchantNormalizationRuleModelQueryWhereDistinct
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QDistinct
+        > {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByConfidence() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'confidence');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByCreatedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'createdAt');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByIsSystemRule() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByIsSystemRule() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isSystemRule');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByIsUserDefined() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByIsUserDefined() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isUserDefined');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByLastUsedAt() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByLastUsedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastUsedAt');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByMatchType() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByMatchType() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'matchType');
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByNormalizedName({bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByNormalizedName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'normalizedName',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'normalizedName',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByRawName({bool caseSensitive = true}) {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByRawName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'rawName', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<MerchantNormalizationRuleModel, MerchantNormalizationRuleModel,
-      QDistinct> distinctByUsageCount() {
+  QueryBuilder<
+    MerchantNormalizationRuleModel,
+    MerchantNormalizationRuleModel,
+    QDistinct
+  >
+  distinctByUsageCount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'usageCount');
     });
   }
 }
 
-extension MerchantNormalizationRuleModelQueryProperty on QueryBuilder<
-    MerchantNormalizationRuleModel,
-    MerchantNormalizationRuleModel,
-    QQueryProperty> {
+extension MerchantNormalizationRuleModelQueryProperty
+    on
+        QueryBuilder<
+          MerchantNormalizationRuleModel,
+          MerchantNormalizationRuleModel,
+          QQueryProperty
+        > {
   QueryBuilder<MerchantNormalizationRuleModel, int, QQueryOperations>
-      idProperty() {
+  idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, int, QQueryOperations>
-      confidenceProperty() {
+  confidenceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'confidence');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, DateTime, QQueryOperations>
-      createdAtProperty() {
+  createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, bool, QQueryOperations>
-      isSystemRuleProperty() {
+  isSystemRuleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isSystemRule');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, bool, QQueryOperations>
-      isUserDefinedProperty() {
+  isUserDefinedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isUserDefined');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, DateTime?, QQueryOperations>
-      lastUsedAtProperty() {
+  lastUsedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastUsedAt');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, MatchType, QQueryOperations>
-      matchTypeProperty() {
+  matchTypeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'matchType');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, String, QQueryOperations>
-      normalizedNameProperty() {
+  normalizedNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'normalizedName');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, String, QQueryOperations>
-      rawNameProperty() {
+  rawNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawName');
     });
   }
 
   QueryBuilder<MerchantNormalizationRuleModel, int, QQueryOperations>
-      usageCountProperty() {
+  usageCountProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'usageCount');
     });
