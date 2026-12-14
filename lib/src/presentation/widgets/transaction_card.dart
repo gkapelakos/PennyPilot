@@ -1,3 +1,4 @@
+import 'category_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../localization/generated/app_localizations.dart';
@@ -24,16 +25,11 @@ class TransactionCard extends StatelessWidget {
         context, entry.income ? entry.amount : -entry.amount, entry.currency);
     final category = entry.category ?? AppLocalizations.of(context)!.other;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      leading: CircleAvatar(
-        backgroundColor: entry.income
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest,
-        foregroundColor:
-            entry.income ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-        child:
-            Icon(entry.income ? Icons.south_west : Icons.north_east, size: 20),
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+      leading: CategorySymbol(category, income: entry.income),
+      titleTextStyle: theme.textTheme.titleMedium,
+      subtitleTextStyle:
+          theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
       title: Text(entry.merchant, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(showDate ? '$category · $date' : category,
           maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -87,15 +83,21 @@ class TransactionCard extends StatelessWidget {
 }
 
 class AddEntryButton extends StatelessWidget {
-  const AddEntryButton({super.key});
+  final DateTime? initialDate;
+  final String? currency;
+  const AddEntryButton({super.key, this.initialDate, this.currency});
   @override
-  Widget build(BuildContext context) => FilledButton.tonalIcon(
+  Widget build(BuildContext context) => FilledButton.icon(
+        style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 15)),
         icon: const Icon(Icons.add),
         label: Text(AppLocalizations.of(context)!.addEntry),
         onPressed: () => showModalBottomSheet<void>(
             context: context,
+            useRootNavigator: true,
             isScrollControlled: true,
             useSafeArea: true,
-            builder: (_) => const AddTransactionSheet()),
+            builder: (_) => AddTransactionSheet(
+                initialDate: initialDate, currency: currency)),
       );
 }

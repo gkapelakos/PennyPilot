@@ -1,3 +1,4 @@
+import '../../../core/parse_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -56,8 +57,8 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
 
       final subscription = SubscriptionModel(
         serviceName: _nameController.text.trim(),
-        amount: double.parse(
-            _amountController.text.replaceAll(RegExp(r'[^0-9.]'), '')),
+        amount: parseAmount(_amountController.text)!,
+        currency: ref.read(appStateProvider).currencyCode,
         nextRenewalDate: _nextRenewalDate,
         frequency: _frequency,
         lifecycleState: _state,
@@ -85,7 +86,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
       debugPrint('Add subscription fail: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Fixed-safe: ${e.toString()}')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.entryFailed)),
       );
     } finally {
       if (mounted) {
@@ -116,17 +117,6 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurfaceVariant.withAlpha(102),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
                 Text(
                   l10n.addSubscription,
                   style: theme.textTheme.headlineSmall,
@@ -166,9 +156,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                     if (value == null || value.isEmpty) {
                       return l10n.required;
                     }
-                    if (double.tryParse(
-                            value.replaceAll(RegExp(r'[^0-9.]'), '')) ==
-                        null) {
+                    if (parseAmount(value) == null) {
                       return l10n.invalid;
                     }
                     return null;
@@ -179,6 +167,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 // Category selection
                 categoriesAsync.when(
                   data: (categories) => DropdownButtonFormField<int>(
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: l10n.category,
                       prefixIcon: const Icon(Icons.category),
@@ -189,7 +178,8 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                     items: categories
                         .map((c) => DropdownMenuItem(
                               value: c.id,
-                              child: Text(c.name),
+                              child:
+                                  Text(c.name, overflow: TextOverflow.ellipsis),
                             ))
                         .toList(),
                     onChanged: (val) =>

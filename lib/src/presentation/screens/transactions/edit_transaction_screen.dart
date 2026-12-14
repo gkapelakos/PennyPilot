@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/parse_amount.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/data/models/transaction_model.dart';
 import 'package:pennypilot/src/presentation/providers/transaction_provider.dart';
@@ -62,7 +62,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: DateTime(2100, 12, 31),
     );
 
     if (picked != null) {
@@ -85,8 +85,11 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
       // Create updated transaction
       final updatedTransaction = widget.transaction
         ..merchantName = _merchantController.text.trim()
-        ..amount = double.parse(_amountController.text)
+        ..amount = parseAmount(_amountController.text)!
         ..date = _selectedDate
+        ..categoryId = _selectedCategory == widget.transaction.category
+            ? widget.transaction.categoryId
+            : null
         ..category = _selectedCategory
         ..notes = _notesController.text.trim().isEmpty
             ? null
@@ -222,14 +225,11 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-              ],
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter an amount';
                 }
-                final amount = double.tryParse(value);
+                final amount = parseAmount(value);
                 if (amount == null || amount <= 0) {
                   return 'Please enter a valid amount';
                 }

@@ -9,6 +9,60 @@ class AppLocalizationsEl extends AppLocalizations {
   AppLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
+  String get welcomeHeading => 'Πού πηγαίνουν τα χρήματά σου;';
+
+  @override
+  String get welcomeBody =>
+      'Παρακολούθησε έξοδα και συνδρομές στη συσκευή σου, χωρίς λογαριασμό.';
+
+  @override
+  String get homeLabel => 'Αρχική';
+
+  @override
+  String get activityLabel => 'Κινήσεις';
+
+  @override
+  String get billsLabel => 'Πάγια';
+
+  @override
+  String get monthlyNet => 'Υπόλοιπο μήνα';
+
+  @override
+  String get emptyMonth => 'Καμία κίνηση αυτόν τον μήνα';
+
+  @override
+  String get startLedger =>
+      'Πρόσθεσε μια αγορά, μισθό ή απόδειξη για να δεις τα μηνιαία σύνολα.';
+
+  @override
+  String get entryFailed =>
+      'Η αποθήκευση απέτυχε. Τα στοιχεία σου παραμένουν εδώ.';
+
+  @override
+  String get keepCurrency => 'Αποθήκευση στο επιλεγμένο νόμισμα';
+
+  @override
+  String get byDay => 'Ημερήσια έξοδα';
+
+  @override
+  String get noSpending => 'Κανένα έξοδο αυτόν τον μήνα';
+
+  @override
+  String get moreOptions => 'Περισσότερες επιλογές';
+
+  @override
+  String get nextBills => 'Επόμενες πληρωμές';
+
+  @override
+  String get lastMonth => 'Προηγούμενος μήνας';
+
+  @override
+  String get nextMonth => 'Επόμενος μήνας';
+
+  @override
+  String get thisMonth => 'Αυτός ο μήνας';
+
+  @override
   String get safeToday => 'Διαθέσιμα σήμερα';
 
   @override

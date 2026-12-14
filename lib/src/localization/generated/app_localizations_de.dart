@@ -9,6 +9,60 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get welcomeHeading => 'Wohin geht dein Geld?';
+
+  @override
+  String get welcomeBody =>
+      'Behalte Ausgaben und Abos auf diesem Gerät im Blick. Ohne Anmeldung.';
+
+  @override
+  String get homeLabel => 'Start';
+
+  @override
+  String get activityLabel => 'Umsätze';
+
+  @override
+  String get billsLabel => 'Abos';
+
+  @override
+  String get monthlyNet => 'Monatssaldo';
+
+  @override
+  String get emptyMonth => 'Keine Einträge für diesen Monat';
+
+  @override
+  String get startLedger =>
+      'Erfasse einen Einkauf, einen Gehaltseingang oder einen Beleg für deine Monatsübersicht.';
+
+  @override
+  String get entryFailed =>
+      'Speichern fehlgeschlagen. Dein Eintrag ist noch da.';
+
+  @override
+  String get keepCurrency => 'In der gewählten Währung gespeichert';
+
+  @override
+  String get byDay => 'Tägliche Ausgaben';
+
+  @override
+  String get noSpending => 'Keine Ausgaben in diesem Monat';
+
+  @override
+  String get moreOptions => 'Weitere Optionen';
+
+  @override
+  String get nextBills => 'Nächste Zahlungen';
+
+  @override
+  String get lastMonth => 'Vormonat';
+
+  @override
+  String get nextMonth => 'Nächster Monat';
+
+  @override
+  String get thisMonth => 'Diesen Monat';
+
+  @override
   String get safeToday => 'Heute verfügbar';
 
   @override

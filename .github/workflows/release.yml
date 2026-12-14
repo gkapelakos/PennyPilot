@@ -89,8 +89,12 @@ jobs:
         with:
           generate_release_notes: true
           body: |
-            Fixes the crash before the welcome screen in alpha.2.4.
-            Verified on Android 16 on first launch and two cold restarts.
+            PennyPilot now opens to a monthly overview with tappable income and
+            expenses. Add purchases offline, browse your bills, and tap a day
+            in Insights to see where you spent money.
+
+            Verified the update from alpha.2.6 on Android 16, including saving
+            a purchase and finding it after a cold restart.
 
             **Existing installations** — Android may reject updates over older APKs
             signed with temporary keys. If this happens, keep the old installation

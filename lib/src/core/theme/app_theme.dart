@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color seedColor = Color(0xFF0F766E);
+  static const Color seedColor = Color(0xFF006545);
   static const Color secondaryColor = Color(0xFF84CC16);
   static const Color neutralAmount = Color(0xFF1F2937);
   static const Color neutralAmountLight = Color(0xFF475569);
@@ -33,15 +33,39 @@ class AppTheme {
 
   static ThemeData _buildTheme(ColorScheme scheme, Brightness brightness) {
     final dark = brightness == Brightness.dark;
+    scheme = scheme.copyWith(
+      primary: dark ? const Color(0xFFA8EDC7) : seedColor,
+      onPrimary: dark ? const Color(0xFF073429) : Colors.white,
+      primaryContainer:
+          dark ? const Color(0xFF144838) : const Color(0xFFD8F2E5),
+      onPrimaryContainer:
+          dark ? const Color(0xFFB7F6D0) : const Color(0xFF074732),
+      surface: dark ? scheme.surface : const Color(0xFFF9F9F4),
+      surfaceContainerLow: dark ? scheme.surfaceContainerLow : Colors.white,
+      surfaceContainer:
+          dark ? scheme.surfaceContainer : const Color(0xFFEDEFE9),
+      onSurface: dark ? scheme.onSurface : const Color(0xFF132D28),
+      onSurfaceVariant:
+          dark ? scheme.onSurfaceVariant : const Color(0xFF536760),
+    );
     final outline = scheme.outlineVariant.withValues(alpha: dark ? 0.30 : 0.55);
-    final textTheme =
-        ThemeData(colorScheme: scheme, useMaterial3: true).textTheme;
+    final textTheme = ThemeData(
+            colorScheme: scheme, fontFamily: 'DM Sans', useMaterial3: true)
+        .textTheme;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
-      textTheme: textTheme,
+      fontFamily: 'DM Sans',
+      textTheme: textTheme.copyWith(
+        titleLarge: textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -.7),
+        titleMedium: textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -.25),
+        headlineSmall: textTheme.headlineSmall
+            ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -.8),
+      ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: FadeUpwardsPageTransitionsBuilder()},
       ),
@@ -52,7 +76,11 @@ class AppTheme {
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.headlineSmall?.copyWith(
+            fontSize: 23,
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.9),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -103,7 +131,10 @@ class AppTheme {
         backgroundColor: scheme.surfaceContainer,
         selectedColor: scheme.secondaryContainer,
         labelStyle: TextStyle(
-            color: scheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600),
+            fontFamily: 'DM Sans',
+            color: scheme.onSurface,
+            fontSize: 12,
+            fontWeight: FontWeight.w600),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       ),
       listTileTheme: ListTileThemeData(
@@ -123,25 +154,26 @@ class AppTheme {
         showDragHandle: true,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 68,
+        height: 72,
         elevation: 0,
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: scheme.primaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+              fontFamily: 'DM Sans',
               fontSize: 12,
               fontWeight: states.contains(WidgetState.selected)
                   ? FontWeight.w700
                   : FontWeight.w500,
               color: states.contains(WidgetState.selected)
-                  ? scheme.onSecondaryContainer
+                  ? scheme.onPrimaryContainer
                   : scheme.onSurfaceVariant,
             )),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surfaceContainerLow,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: scheme.primaryContainer,
         selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
         unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
       ),

@@ -1,3 +1,4 @@
+import '../../../localization/generated/app_localizations.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     final XFile? photo = await _picker.pickImage(source: source);
-    if (photo == null) return;
+    if (photo == null || !mounted) return;
 
     setState(() {
       _image = File(photo.path);
@@ -46,22 +47,24 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
       final inputImage = InputImage.fromFilePath(photo.path);
       final recognizedText = await _textRecognizer.processImage(inputImage);
 
+      if (!mounted) return;
       final extractionService = ref.read(receiptExtractionServiceProvider);
       final result = await extractionService
           .extractReceiptFromOCRText(recognizedText.text);
 
+      if (!mounted) return;
       setState(() {
         _result = result;
         _isProcessing = false;
       });
     } catch (e) {
-      debugPrint('Image pick fail: $e');
+      if (!mounted) return;
       setState(() {
         _isProcessing = false;
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fixed-safe: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.tryAgain)),
         );
       }
     }
@@ -71,7 +74,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan Receipt'),
+        title: Text(AppLocalizations.of(context)!.scanReceipt),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -101,16 +104,22 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                     size: 64, color: Colors.grey),
               ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
               children: [
                 FilledButton.icon(
-                  onPressed: () => _pickImage(ImageSource.camera),
+                  onPressed: _isProcessing || _isSaving
+                      ? null
+                      : () => _pickImage(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt),
                   label: const Text('Camera'),
                 ),
                 FilledButton.icon(
-                  onPressed: () => _pickImage(ImageSource.gallery),
+                  onPressed: _isProcessing || _isSaving
+                      ? null
+                      : () => _pickImage(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library),
                   label: const Text('Gallery'),
                 ),
@@ -227,7 +236,8 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Fixed-safe: ${e.toString()}'),
+                                content: Text(
+                                    AppLocalizations.of(context)!.entryFailed),
                                 duration: const Duration(seconds: 5),
                               ),
                             );
@@ -261,7 +271,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(value),
+          Flexible(child: Text(value, textAlign: TextAlign.end)),
         ],
       ),
     );

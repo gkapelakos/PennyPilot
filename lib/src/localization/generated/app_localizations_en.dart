@@ -9,6 +9,59 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get welcomeHeading => 'Where does your money go?';
+
+  @override
+  String get welcomeBody =>
+      'Track spending and recurring bills on this device. No account needed.';
+
+  @override
+  String get homeLabel => 'Home';
+
+  @override
+  String get activityLabel => 'Activity';
+
+  @override
+  String get billsLabel => 'Bills';
+
+  @override
+  String get monthlyNet => 'Monthly net';
+
+  @override
+  String get emptyMonth => 'No entries this month';
+
+  @override
+  String get startLedger =>
+      'Add a purchase, payday or receipt to see your monthly totals here.';
+
+  @override
+  String get entryFailed => 'Couldn’t save. Your entry is still here.';
+
+  @override
+  String get keepCurrency => 'Saved in the selected currency';
+
+  @override
+  String get byDay => 'Daily spending';
+
+  @override
+  String get noSpending => 'No expenses this month';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get nextBills => 'Next payments';
+
+  @override
+  String get lastMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
   String get safeToday => 'Safe to spend today';
 
   @override

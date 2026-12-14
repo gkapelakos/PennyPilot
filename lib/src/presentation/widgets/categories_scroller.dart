@@ -1,3 +1,4 @@
+import 'category_symbol.dart';
 import 'package:flutter/material.dart';
 import '../../localization/generated/app_localizations.dart';
 import '../providers/ledger_provider.dart';
@@ -39,6 +40,8 @@ class CategoryBreakdown extends StatelessWidget {
                       const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                   child: Column(children: [
                     Row(children: [
+                      CategorySymbol(item.key),
+                      const SizedBox(width: 12),
                       Expanded(
                           child: Text(item.key.isEmpty ? l.other : item.key,
                               style: theme.textTheme.bodyLarge)),
@@ -48,6 +51,7 @@ class CategoryBreakdown extends StatelessWidget {
                     ]),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
+                        color: categorySymbol(item.key).$2,
                         value: (item.value / group.value.expenses).clamp(0, 1),
                         borderRadius: BorderRadius.circular(4)),
                   ])),

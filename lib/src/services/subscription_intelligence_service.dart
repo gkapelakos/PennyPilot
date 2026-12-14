@@ -467,7 +467,7 @@ class SubscriptionIntelligenceService {
 
     final totalMonthlySpend = allSubscriptions
         .where((s) => s.lifecycleState == SubscriptionLifecycleState.active)
-        .map((s) => _convertToMonthly(s.amount, s.frequency))
+        .map((s) => monthlyCost(s.amount, s.frequency))
         .fold<double>(0, (sum, amount) => sum + amount);
 
     return {
@@ -480,7 +480,7 @@ class SubscriptionIntelligenceService {
     };
   }
 
-  double _convertToMonthly(double amount, SubscriptionFrequency frequency) {
+  static double monthlyCost(double amount, SubscriptionFrequency frequency) {
     switch (frequency) {
       case SubscriptionFrequency.weekly:
         return amount * 4.33;
