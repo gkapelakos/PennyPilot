@@ -37,20 +37,6 @@ subprojects {
         }
     }
 
-    // Helper function to set namespace for isar_flutter_libs
-    fun setNamespace() {
-        if (project.name == "isar_flutter_libs") {
-            try {
-                val android = project.extensions.getByName("android")
-                val setNamespace = android.javaClass.getMethod("setNamespace", String::class.java)
-                setNamespace.invoke(android, "dev.isar.isar_flutter_libs")
-                println("Set namespace for isar_flutter_libs")
-            } catch (e: Exception) {
-                println("Failed to set namespace for isar_flutter_libs: ${e.message}")
-            }
-        }
-    }
-
     // Helper function to force compileSdkVersion
     fun setCompileSdk() {
         if (project.plugins.hasPlugin("com.android.library") || project.plugins.hasPlugin("com.android.application")) {
@@ -76,11 +62,9 @@ subprojects {
 
     // Apply configurations
     if (project.state.executed) {
-        setNamespace()
         setCompileSdk()
     } else {
         project.afterEvaluate {
-            setNamespace()
             setCompileSdk()
         }
     }

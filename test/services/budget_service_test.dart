@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:pennypilot/src/services/budget_service.dart';
 import 'package:pennypilot/src/data/models/budget_model.dart';
 import 'package:pennypilot/src/data/models/transaction_model.dart';

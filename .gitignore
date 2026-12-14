@@ -88,3 +88,4 @@ lib/src/config/secrets.dart
 
 # Isar leftovers
 libisar.so
+*.isar-lck

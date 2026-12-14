@@ -6,7 +6,7 @@ import 'package:pennypilot/src/services/receipt_extraction_service.dart';
 import 'package:pennypilot/src/services/subscription_intelligence_service.dart';
 import 'package:pennypilot/src/services/categorization_service.dart';
 import 'package:pennypilot/src/services/privacy_service.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 class MockAuthService extends Mock implements AuthService {}
 

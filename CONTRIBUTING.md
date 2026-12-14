@@ -81,6 +81,7 @@ Generate the required files for Isar, Riverpod, and other code generators:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
+bash tool/generate_isar.sh
 ```
 
 ### 4. Run the App

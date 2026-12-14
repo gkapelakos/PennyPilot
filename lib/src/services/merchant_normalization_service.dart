@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:logging/logging.dart';
 import 'package:pennypilot/src/data/models/merchant_normalization_rule_model.dart';
 import 'package:pennypilot/src/data/defaults/default_merchant_rules.dart';

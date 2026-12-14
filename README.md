@@ -29,6 +29,7 @@ flutter pub get
 
 # Generate code
 dart run build_runner build --delete-conflicting-outputs
+bash tool/generate_isar.sh
 
 # Generate localization strings
 flutter gen-l10n
