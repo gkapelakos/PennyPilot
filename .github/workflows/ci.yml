@@ -44,3 +44,7 @@ jobs:
       with:
         name: pennypilot-7mb-apk
         path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+  launch:
+    needs: build
+    uses: ./.github/workflows/android-launch.yml

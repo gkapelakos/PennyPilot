@@ -1,0 +1,66 @@
+name: Android 16 launch test
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pennypilot-7mb-apk
+      - name: Start Android 16
+        run: |
+          sudo chown "$USER" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          image="system-images;android-36;google_apis;x86_64"
+          sdkmanager "$image" "emulator" >/dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n test -k "$image" -d pixel_6
+          ini=$(find "$HOME" -name test.ini -print -quit)
+          test -f "$ini"
+          export ANDROID_AVD_HOME=$(dirname "$ini")
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim > emulator.log 2>&1 &
+          sleep 6
+          kill -0 $! || { tail -50 emulator.log; exit 1; }
+          timeout 150 adb wait-for-device || { tail -50 emulator.log; exit 1; }
+          timeout 240 adb shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell getprop ro.product.cpu.abilist
+          adb shell getconf PAGE_SIZE
+      - name: Verify the welcome screen on first launch and two restarts
+        run: |
+          pkg=com.example.pennypilot
+          adb install app-arm64-v8a-release.apk
+          for attempt in 1 2 3; do
+            adb shell am force-stop "$pkg"
+            adb logcat -c
+            adb shell am start -W -n "$pkg/.MainActivity"
+            for poll in {1..15}; do
+              sleep 2
+              adb shell pidof "$pkg" || break
+              adb exec-out uiautomator dump /dev/tty > ui.xml || continue
+              grep -q 'Get Started' ui.xml && break
+            done
+            sleep 5
+            adb exec-out screencap -p > "launch-$attempt.png"
+            adb shell pidof "$pkg"
+            adb exec-out uiautomator dump /dev/tty > ui.xml
+            grep -q "package=\"$pkg\"" ui.xml
+            grep -q 'Get Started' ui.xml
+            echo "Welcome screen verified on launch $attempt"
+          done
+      - name: Collect startup errors
+        if: failure()
+        run: |
+          adb logcat -b crash -d || true
+          adb logcat -d -s flutter AndroidRuntime | tail -100 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-screens
+          path: '*.png'
