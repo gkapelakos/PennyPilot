@@ -22,3 +22,8 @@
 # Isar
 -keep class isar.** { *; }
 -dontwarn isar.**
+
+# Room constructs WorkManager's database by reflection before Flutter starts.
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    <init>();
+}
