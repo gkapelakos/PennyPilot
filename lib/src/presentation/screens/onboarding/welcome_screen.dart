@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
 import 'package:pennypilot/src/presentation/screens/onboarding/onboarding_screen.dart';
 
@@ -12,6 +13,7 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     with SingleTickerProviderStateMixin {
+  final _packageInfo = PackageInfo.fromPlatform();
   late AnimationController _controller;
   late Animation<double> _fadeInAnimation;
   late Animation<Offset> _slideAnimation;
@@ -151,7 +153,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                       const SizedBox(height: 32),
 
                       // Version Label
-                      _VersionLabel(version: 'alpha.2.2'),
+                      FutureBuilder<PackageInfo>(
+                        future: _packageInfo,
+                        builder: (context, snapshot) {
+                          final info = snapshot.data;
+                          if (info == null) return const SizedBox.shrink();
+                          return _VersionLabel(version: info.version);
+                        },
+                      ),
 
                       const SizedBox(height: 24),
                     ],
