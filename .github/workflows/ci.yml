@@ -5,12 +5,27 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional version tag to create after signed upgrade tests
+        type: string
+        required: false
 
 env:
   OUTLOOK_CLIENT_ID: ${{ vars.OUTLOOK_CLIENT_ID }}
 
 jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      release_tag: ${{ inputs.release_tag }}
+    secrets: inherit
+
   build:
+    if: inputs.release_tag == ''
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4

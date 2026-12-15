@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../data/models/transaction_model.dart';
 import 'receipt_extraction_service.dart';
@@ -57,10 +58,21 @@ String assembleRows(List<ReceiptFragment> fragments) {
 }
 
 Future<String> _recognize(String path, ReceiptScript script) async {
-  if (script == ReceiptScript.greek) {
-    return await const MethodChannel('pennypilot/receipt_ocr')
-            .invokeMethod<String>('recognize', path) ??
-        '';
+  if (Platform.isAndroid) {
+    final result = await const MethodChannel('pennypilot/receipt_ocr')
+        .invokeMethod<Object>(
+            'recognize', {'path': path, 'model': script.name});
+    if (result is String) return result;
+    return assembleRows([
+      for (final row in (result as List).cast<List>())
+        (
+          text: row[0] as String,
+          x: (row[1] as num).toDouble(),
+          y: (row[2] as num).toDouble(),
+          height: (row[3] as num).toDouble(),
+          angle: (row[4] as num).toDouble()
+        )
+    ]);
   }
   final reader = TextRecognizer(script: script.model!);
   try {
@@ -115,7 +127,9 @@ Future<String> recognizeReceipt(
         score = quality;
       }
       if (score >= 10) break;
-    } on PlatformException {
+    } catch (error) {
+      // Only record the stage and type. Never log receipt text, paths or images.
+      debugPrint('ReceiptOCR ${model.name} failed (${error.runtimeType})');
       continue;
     }
   }

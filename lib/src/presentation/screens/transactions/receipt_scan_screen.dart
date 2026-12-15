@@ -88,9 +88,11 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
         if (!mounted) return;
         _result = await service.extractReceiptFromOCRText(_text,
             preferredCurrency: currency);
-      } catch (_) {
-        _text = '';
-        _result = ExtractionResult();
+      } catch (error) {
+        debugPrint('ReceiptOCR review failed (${error.runtimeType})');
+        _result = _text.isEmpty
+            ? ExtractionResult()
+            : parseReceiptPhoto(_text, preferredCurrency: currency);
       }
       if (!mounted) return;
       if (_text.trim().isEmpty) {

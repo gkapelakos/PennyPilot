@@ -100,6 +100,7 @@ flutter {
 dependencies {
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     for (script in listOf("chinese", "japanese", "korean", "devanagari")) {
         implementation("com.google.mlkit:text-recognition-$script:16.0.1")
     }

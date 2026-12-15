@@ -4,6 +4,15 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
+import android.util.Log
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.googlecode.tesseract.android.TessBaseAPI
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,17 +27,20 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pennypilot/receipt_ocr")
             .setMethodCallHandler { call, result ->
-                val path = call.arguments as? String
-                if (call.method != "recognize" || path == null) {
+                val path = call.argument<String>("path")
+                val model = call.argument<String>("model")
+                if (call.method != "recognize" || path == null || model == null) {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
                 worker.execute {
                     val text = try {
-                        recognize(path)
-                    } catch (_: Exception) {
+                        recognize(path, model)
+                    } catch (e: Exception) {
+                        Log.w("ReceiptOCR", "$model failed: ${e.javaClass.simpleName}")
                         null
-                    } catch (_: LinkageError) {
+                    } catch (e: LinkageError) {
+                        Log.w("ReceiptOCR", "$model unavailable: ${e.javaClass.simpleName}")
                         null
                     }
                     runOnUiThread {
@@ -44,7 +56,53 @@ class MainActivity : FlutterFragmentActivity() {
         super.onDestroy()
     }
 
-    private fun recognize(path: String): String? {
+    // Both engines expect 8-bit channels. Wide-gamut PNG and camera images
+    // can decode as RGBA_F16 even with inPreferredConfig set to ARGB_8888.
+    private fun recognize(path: String, model: String): Any? {
+        val options = BitmapFactory.Options()
+        options.inJustDecodeBounds = true
+        BitmapFactory.decodeFile(path, options)
+        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 3000) {
+            options.inSampleSize *= 2
+        }
+        options.inJustDecodeBounds = false
+        val rotation = ExifInterface(path).rotationDegrees
+        val original = BitmapFactory.decodeFile(path, options) ?: return null
+        val oriented = if (rotation == 0) original else {
+            val transform = Matrix().apply { postRotate(rotation.toFloat()) }
+            Bitmap.createBitmap(original, 0, 0, original.width, original.height, transform, true)
+                .also { original.recycle() }
+        }
+        val bitmap = if (oriented.config == Bitmap.Config.ARGB_8888) oriented else {
+            checkNotNull(oriented.copy(Bitmap.Config.ARGB_8888, false)).also { oriented.recycle() }
+        }
+        try {
+            if (model == "greek") return tesseract(bitmap)
+            val client = when (model) {
+                "chinese" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+                "japanese" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+                "korean" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+                "hindi" -> TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
+                else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            }
+            try {
+                val result = Tasks.await(client.process(InputImage.fromBitmap(bitmap, 0)))
+                val rows = result.textBlocks.flatMap { block ->
+                    block.lines.mapNotNull { line ->
+                        val box = line.boundingBox ?: return@mapNotNull null
+                        listOf(line.text, box.centerX(), box.centerY(), box.height(), line.angle.toDouble())
+                    }
+                }
+                return if (rows.isEmpty()) result.text else rows
+            } finally {
+                client.close()
+            }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun tesseract(bitmap: Bitmap): String? {
         val root = File(noBackupFilesDir, "ocr-4.1")
         val data = File(root, "tessdata")
         data.mkdirs()
@@ -63,20 +121,6 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
 
-        val options = BitmapFactory.Options()
-        options.inJustDecodeBounds = true
-        BitmapFactory.decodeFile(path, options)
-        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 3000) {
-            options.inSampleSize *= 2
-        }
-        options.inJustDecodeBounds = false
-        val rotation = ExifInterface(path).rotationDegrees
-        val original = BitmapFactory.decodeFile(path, options) ?: return null
-        val bitmap = if (rotation == 0) original else {
-            val transform = Matrix().apply { postRotate(rotation.toFloat()) }
-            Bitmap.createBitmap(original, 0, 0, original.width, original.height, transform, true)
-                .also { original.recycle() }
-        }
         val api = TessBaseAPI()
         try {
             check(api.init(root.absolutePath, "ell+eng"))
@@ -85,7 +129,6 @@ class MainActivity : FlutterFragmentActivity() {
             return api.getUTF8Text()
         } finally {
             api.recycle()
-            bitmap.recycle()
         }
     }
 }
