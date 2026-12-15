@@ -60,6 +60,7 @@ jobs:
       - name: Verify release tag matches app version
         run: |
           APP_VERSION=$(sed -n "s/^version: *//p" pubspec.yaml | cut -d+ -f1)
+          test -s "docs/releases/$GITHUB_REF_NAME.md" || (echo "Add release notes for $GITHUB_REF_NAME" && exit 1)
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           test "$APP_VERSION" = "$TAG_VERSION" || (echo "Tag $TAG_VERSION does not match pubspec version $APP_VERSION" && exit 1)
 
@@ -89,23 +90,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
       - uses: actions/download-artifact@v4
         with:
           name: pennypilot-7mb-apk
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
-          body: |
-            PennyPilot now opens to a monthly overview with tappable income and
-            expenses. Add purchases offline, browse your bills, and tap a day
-            in Insights to see where you spent money.
-
-            Verified the update from alpha.2.6 on Android 16, including saving
-            a purchase and finding it after a cold restart.
-
-            **Existing installations** — Android may reject updates over older APKs
-            signed with temporary keys. If this happens, keep the old installation
-            and its storage intact. Uninstalling or clearing storage deletes local data.
+          name: PennyPilot ${{ github.ref_name }}
+          generate_release_notes: false
+          body_path: docs/releases/${{ github.ref_name }}.md
           files: app-arm64-v8a-release.apk
           fail_on_unmatched_files: true

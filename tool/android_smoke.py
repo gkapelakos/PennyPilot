@@ -1,5 +1,7 @@
-"""Exercise a fresh ledger on the disposable English Android CI emulator."""
+"""Exercise new and upgraded ledgers on the disposable English Android CI emulator."""
 
+import argparse
+import os
 import re
 import subprocess
 import time
@@ -46,21 +48,40 @@ def tap(label):
     adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
 
-def main():
-    tap("Get Started")
-    wait_for("No entries this month")
-    screen("home-empty")
+def record_purchase(merchant):
     tap("Add Entry")
     wait_for("Save Transaction")
     # The amount field gets focus as soon as the sheet opens.
     adb("shell", "input", "text", "12.50")
     tap("Merchant")
     time.sleep(1)
-    adb("shell", "input", "text", "Netflix")
-    wait_for("Netflix")
-    screen("entry")
+    adb("shell", "input", "text", merchant)
+    wait_for(merchant)
+    screen(f"entry-{merchant}")
     tap("Save Transaction")
-    wait_for("Netflix")
+    wait_for("Recent Transactions")
+    wait_for(merchant)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", action="store_true")
+    args = parser.parse_args()
+    upgraded = os.environ.get("UPGRADE_TEST") == "true"
+    if not upgraded:
+        tap("Get Started")
+        wait_for("No entries this month")
+        screen("home-empty")
+    if args.seed:
+        record_purchase("CornerMarket")
+        wait_for("12.50")
+        screen("before-update")
+        return
+    if upgraded:
+        wait_for("CornerMarket")
+        wait_for("12.50")
+        screen("after-update")
+    record_purchase("Netflix")
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
     wait_for("Netflix")
@@ -69,7 +90,7 @@ def main():
     screen("home-restarted")
     tap("Insights")
     wait_for("Daily spending")
-    wait_for("12.50")
+    wait_for("25.00" if upgraded else "12.50")
     screen("insights")
     print("Saved purchase verified after cold restart and in Insights")
 

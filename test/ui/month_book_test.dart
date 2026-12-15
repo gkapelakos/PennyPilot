@@ -53,8 +53,8 @@ void main() {
     PackageInfo.setMockInitialValues(
         appName: 'PennyPilot',
         packageName: 'com.example.pennypilot',
-        version: '2.0.0-alpha.2.7',
-        buildNumber: '8',
+        version: '2.0.0-alpha.2.8',
+        buildNumber: '9',
         buildSignature: '');
     SharedPreferences.setMockInitialValues({
       'hasCompletedOnboarding': !fresh,
