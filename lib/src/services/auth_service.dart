@@ -116,7 +116,8 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
         (await future).where((a) => a.provider == provider).firstOrNull;
     try {
       if (provider == MailProvider.icloud ||
-          provider == MailProvider.gmail && email.isNotEmpty) {
+          provider == MailProvider.gmail &&
+              (email.isNotEmpty || password.isNotEmpty)) {
         final address = email.trim().toLowerCase();
         final secret = password.replaceAll(RegExp(r'\s+'), '');
         final mailbox = _mailbox(provider);
@@ -177,9 +178,10 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     } on PlatformException catch (e) {
       if (e.code == 'sign_in_canceled') return false;
       if (provider == MailProvider.gmail &&
-          e.message?.contains('10:') == true) {
+          (e.message?.contains('10:') == true ||
+              e.message?.contains('12500:') == true)) {
         throw const MailFailure(
-            'Google does not recognize this build. Try a Google app password if your account supports it.');
+            'Google could not authorize this build. Try a Google app password if your account supports it.');
       }
       throw MailFailure(
           '${provider.label} sign-in failed. Check your connection and account permissions.');

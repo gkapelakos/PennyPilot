@@ -102,6 +102,25 @@ def main():
     wait_for("25.00" if upgraded else "12.50")
     screen("insights")
     print("Saved purchase verified after cold restart and in Insights")
+    if upgraded:
+        # Exercise the provider handoff on a clean emulator with no account.
+        # Never submit credentials or attempt to grant Google consent in CI.
+        tap("Home")
+        tap("More options")
+        tap("Connect Email")
+        wait_for("Use a Google app password")
+        screen("gmail-options")
+        tap("Connect Gmail")
+        time.sleep(6)
+        screen("gmail-sign-in")
+        focus = adb("shell", "dumpsys", "window", "windows")
+        if any(b"com.google.android.gms" in line for line in focus.splitlines()
+               if b"mCurrentFocus" in line or b"mFocusedApp" in line):
+            print("Google Play services opened for account selection")
+        else:
+            print("::notice::Inspect the Google sign-in handoff screenshot")
+        adb("shell", "pidof", PACKAGE)
+
 
 
 if __name__ == "__main__":

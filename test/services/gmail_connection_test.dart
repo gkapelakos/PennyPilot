@@ -70,7 +70,7 @@ void main() {
       authServiceProvider.overrideWith(() => AuthService(
           google: google,
           imapFactory: (provider) =>
-              ImapMailbox(provider, client: LocalClient(imapPort!)),
+              ImapMailbox(provider, client: LocalClient(imapPort ?? 0)),
           clientFactory: () => MockClient((request) async {
                 expect(request.headers['authorization'], 'Bearer fixture');
                 if (request.url.path.endsWith('/profile')) {
@@ -115,6 +115,21 @@ void main() {
     verify(() => google.signInSilently()).called(1);
     await next.disconnect(MailProvider.gmail);
     expect(await next.accounts(), isEmpty);
+  });
+  test('Reject an empty address or normal password before any provider request',
+      () async {
+    final auth = scope().read(authServiceProvider.notifier);
+    for (final pair in [
+      ('', 'abcdefghijklmnop'),
+      ('test@gmail.com', 'password123!'),
+      ('unknown@domain.example', 'abcdefghijklmnop')
+    ]) {
+      await expectLater(
+          auth.connect(MailProvider.gmail, email: pair.$1, password: pair.$2),
+          throwsA(isA<MailFailure>()));
+    }
+    verifyNever(() => google.signIn());
+    expect(await auth.accounts(), isEmpty);
   });
   test('Dismissed sign-in leaves no saved connection', () async {
     when(() => google.signIn()).thenAnswer((_) async => null);

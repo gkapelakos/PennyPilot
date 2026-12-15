@@ -92,9 +92,14 @@ class EmailService {
           .senderEmailEqualTo(email, caseSensitive: false)
           .findFirst();
 
-  Future<bool> _exists(String id, String? legacy) async {
+  Future<bool> _exists(String id, String? legacy, String? previous) async {
     final rows = _isar.transactionModels;
     if (await rows.filter().originalEmailIdEqualTo(id).findFirst() != null) {
+      return true;
+    }
+    if (previous != null &&
+        await rows.filter().originalEmailIdEqualTo(previous).findFirst() !=
+            null) {
       return true;
     }
     return legacy != null &&
@@ -107,7 +112,10 @@ class EmailService {
     final id =
         '${account.key}:${account.provider == MailProvider.gmail ? message.stableId : message.id}';
     final legacy = account.provider == MailProvider.gmail ? message.id : null;
-    if (await _exists(id, legacy) ||
+    final previous = legacy != null && legacy != message.stableId
+        ? '${account.key}:$legacy'
+        : null;
+    if (await _exists(id, legacy, previous) ||
         (await _preference(address))?.scanEnabled == false) {
       return null;
     }
@@ -140,7 +148,9 @@ class EmailService {
     }
     if (preview) return transaction;
     return _isar.writeTxn(() async {
-      if (await _exists(id, legacy) || _privacy.isLocalOnlyMode) return null;
+      if (await _exists(id, legacy, previous) || _privacy.isLocalOnlyMode) {
+        return null;
+      }
       final pref = await _preference(address) ??
           EmailSenderPreferenceModel(
               senderEmail: address,

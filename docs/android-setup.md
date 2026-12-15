@@ -51,6 +51,12 @@ Enable the Gmail API in the same project. Configure OAuth consent for email and 
 
 Update the GitHub Actions secret `GOOGLE_SERVICES_JSON` with the complete configuration. Debug-signed CI builds may use an unregistered certificate. A Google sign-in error 10 usually means the certificate or package is missing from the project. Test on a separate device or emulator and preserve existing installations and data.
 
+### Check Gmail access
+
+Open **Home → More options → Connect Email → Connect Gmail**. Google sign-in needs Google Play services and an account allowed by the consent screen. PennyPilot checks both the Gmail profile and message list before saving the connection. To retry, use **Reconnect with Google**. The build check compares the published SHA-1 against the downloaded configuration. Only Google Cloud and a live consent test can confirm the current server settings.
+
+Personal Gmail users with 2-Step Verification may have access to [Google App Passwords](https://myaccount.google.com/apppasswords). Choose **Use a Google app password** and enter a new, dedicated 16-letter app password in PennyPilot. Never enter your normal Google password in the app. This option uses TLS with `imap.gmail.com` on port 993. PennyPilot stores the app password in device secure storage, examines the inbox read-only and fetches without marking messages read. An app password can grant broader access. Revoke it at Google after disconnecting.
+
 ## 5. Enable Outlook
 
 1. In Microsoft Entra, register an app for organizational and personal Microsoft accounts.
@@ -67,3 +73,9 @@ Enable two-factor authentication on your Apple Account. Generate an app-specific
 Use a test inbox for each provider. Connect one account per provider in Settings, cancel and retry, then preview and import a receipt. Restart the app, check the last scan time and repeat the import. The second scan should add zero entries. Disable a sender, check local-only mode and disconnect. Disconnect removes the saved connection on this device and keeps imported entries. Revoke remote grants with the provider if needed.
 
 Scanning is manual. A scan examines up to 100 recent matching messages per provider. Gmail and iCloud limit message size to about 3 MB. Text and HTML receipts are supported. PDF-only receipts are outside this scan. Preview shows up to five new entries. Device tests with real provider consent are separate from CI, which uses synthetic mail fixtures.
+
+## Checking the Android receipt scanner
+
+Open **Scan Receipt → Try a sample receipt**. The sample should show Harbor Market, March 17, 2026 and $18.75. The sample cannot be imported. Choose **Greek + English** and tap **Read again** to check the second engine. Android bundles ML Kit for Latin, Chinese, Japanese, Korean and Devanagari, and Tesseract for Greek and English. The model files, source and checksums for Tesseract are in `android/app/src/main/assets/tessdata`. Automatic mode starts with a model based on the locale and can retry with a second model when the result is uncertain.
+
+On a device, test the camera and gallery with a rotated receipt, a refund, and a receipt with tax and change. Check the printed amount, currency, date and category before saving. Handwriting, clipped edges, unfamiliar scripts or weak contrast can require manual entry.

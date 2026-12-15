@@ -68,6 +68,12 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
       if (!mounted) return;
       final currency = ref.read(appStateProvider).currencyCode;
       final language = Localizations.localeOf(context).languageCode;
+      final phoneLanguage =
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+      final scriptLanguage = const ['zh', 'ko', 'ja', 'hi', 'mr', 'ne', 'el']
+              .contains(phoneLanguage)
+          ? phoneLanguage
+          : language;
       final service = ref.read(receiptExtractionServiceProvider);
       setState(() {
         _image = photo;
@@ -77,15 +83,17 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
         _category = null;
       });
       try {
-        _text = await recognizeReceipt(photo.path, _script, language, currency);
+        _text = await recognizeReceipt(
+            photo.path, _script, scriptLanguage, currency);
         if (!mounted) return;
         _result = await service.extractReceiptFromOCRText(_text,
             preferredCurrency: currency);
       } catch (_) {
+        _text = '';
         _result = ExtractionResult();
       }
       if (!mounted) return;
-      if (_text.trim().isEmpty || _result == null) {
+      if (_text.trim().isEmpty) {
         _error =
             'No text found. Try another script or a clearer photo, or enter the details below.';
       }
@@ -219,7 +227,8 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
     final appCurrency = _result!.currency ?? preferred;
     final l = AppLocalizations.of(context)!;
     final book = MerchantCategories(ref);
-    final suggestion = book.suggest(_result!.merchantName);
+    final suggestion =
+        _result!.refund ? 'Refunds' : book.suggest(_result!.merchantName);
     final name = _category ?? suggestion ?? l.other;
     final currencies = {appCurrency, ...currencyNames.keys};
 
@@ -301,7 +310,8 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                   }),
             CategoryField(
                 current: name,
-                choices: book.choices(l.other, current: name),
+                choices: book.choices(l.other,
+                    current: name, income: _result!.refund),
                 suggested: _category == null && suggestion != null,
                 onChanged: (v) => setState(() => _category = v)),
             SwitchListTile.adaptive(
@@ -309,7 +319,10 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                 title: const Text('Refund'),
                 subtitle: const Text('Record as income'),
                 value: _result!.refund,
-                onChanged: (v) => setState(() => _result!.refund = v)),
+                onChanged: (v) => setState(() {
+                      _result!.refund = v;
+                      _category = null;
+                    })),
             if (_text.isNotEmpty)
               ExpansionTile(
                   tilePadding: EdgeInsets.zero,
@@ -359,15 +372,14 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                               final savedId = await isar.transactionModels
                                   .put(newTransaction);
 
-                              if (_category != null && categoryId != null) {
+                              if (!_result!.refund &&
+                                  _category != null &&
+                                  categoryId != null) {
                                 await categorizationService.rememberCategory(
                                     newTransaction.merchantName, categoryId);
                               }
                               // Save line items if present
                               if (_result!.hasLineItems) {
-                                // Batch put line items for efficiency?
-                                // Isar putAll?
-                                // Using loop for now as per original code, but safe.
                                 for (var item in _result!.lineItems) {
                                   final lineItem = ReceiptLineItemModel()
                                     ..transactionId = savedId

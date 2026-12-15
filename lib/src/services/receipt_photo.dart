@@ -3,7 +3,10 @@ part of 'receipt_extraction_service.dart';
 // Only interpret prices in context. A bare integer is usually a quantity,
 // phone number or card suffix. Treat it as money only with explicit evidence.
 final _number = RegExp(
-    r"(?<![\d.,:/])[-−]?\s*(?:\d{1,3}(?:[ .,'’]\d{3})+|\d+)(?:[.,]\s*[\dOo]{1,2})?(?![\d.,:/%]|\s*%)");
+    r"(?<![\d.,/])[-−]?\s*(?:\d{1,3}(?:[ .,'’]\d{3})+|\d{1,2}(?:,\d{2})+,\d{3}|\d+)(?:[.,]\s*[\dOo]{1,2})?(?![\d.,:/%]|\s*%)");
+final _namedDate = RegExp(
+    r'\b([a-z]{3,9})[ -](\d{1,2}),?[ -](\d{4})\b|\b(\d{1,2})[ -]([a-z]{3,9})[ -](\d{4})\b',
+    caseSensitive: false);
 final _date =
     RegExp(r'(?<!\d)(\d{4}|\d{1,2})[-./年](\d{1,2})[-./月](\d{4}|\d{2})(?!\d)');
 final _money = RegExp(
@@ -71,6 +74,33 @@ DateTime? _receiptDate(String text, String currency) {
       return parsed;
     }
   }
+  const months = [
+    'jan',
+    'feb',
+    'mar',
+    'apr',
+    'may',
+    'jun',
+    'jul',
+    'aug',
+    'sep',
+    'oct',
+    'nov',
+    'dec'
+  ];
+  for (final m in _namedDate.allMatches(text)) {
+    final year = int.parse((m[3] ?? m[6])!);
+    final day = int.parse((m[2] ?? m[4])!);
+    final month =
+        months.indexOf((m[1] ?? m[5])!.toLowerCase().substring(0, 3)) + 1;
+    final parsed = DateTime(year, month, day);
+    if (year >= 1990 &&
+        year <= DateTime.now().year + 1 &&
+        parsed.month == month &&
+        parsed.day == day) {
+      return parsed;
+    }
+  }
   return null;
 }
 
@@ -82,13 +112,13 @@ final _tip = RegExp(r'\b(TIP|GRATUITY|PROPINA|POURBOIRE|TRINKGELD)\b');
 final _discount =
     RegExp(r'DISCOUNT|COUPON|REMISE|SCONTO|AHORRO|DESCONTO|ΕΚΠΤ|SAVINGS');
 final _exclude = RegExp(
-    r'\b(CASH|CHANGE|TENDERED|RECEIVED|ROUNDING|POINTS|LOYALTY|SUGGESTED|CASHBACK|SAVED|MONNAIE|RENDU|CAMBIO|VUELTO|RÜCKGELD|GEGEBEN|TROCO|RESTO|ESPECES|EFECTIVO|BALANCE REMAINING)\b|ΡΕΣΤΑ|ΜΕΤΡΗΤΑ|預り|釣|找零|거스름');
+    r'\b(CASH|CHANGE|TENDERED|RECEIVED|ROUNDING|POINTS|LOYALTY|SUGGESTED|CASHBACK|SAVED|MONNAIE|RENDU|CAMBIO|VUELTO|RÜCKGELD|GEGEBEN|TROCO|RESTO|ESPECES|EFECTIVO|BALANCE REMAINING)\b|ΡΕΣΤΑ|ΜΕΤΡΗΤΑ|METPHTA|PEXTA|預り|釣|找零|거스름');
 final _refund = RegExp(
     r'\b(REFUND(ED)?|REIMBURSED|RETURN TOTAL|REMBOURSEMENT|RIMBORSO|REEMBOLSO)\b|ΕΠΙΣΤΡΟΦΗ|返金|退款|환불');
 final _grand = RegExp(
     r'GRAND T[O0]TAL|FINAL T[O0]TAL|ORDER TOTAL|TOTAL (TTC|PAID|DUE|CHARGED|A PAGAR|GENERAL|AMOUNT)|AMOUNT (PAID|CHARGED)|NET [ÀA] PAYER|ΠΛΗΡΩΤ|实付|實付|お支払|総合計|결제금액');
 final _total = RegExp(
-    r'\b(T[O0]TA[L1](E|EN)?|GESAMT(BETRAG)?|SUMME|BRUTTO|IMPORTE|MONTANT|PAID|BETRAG|DUE|PAYABLE|AMOUNT|BILLED|CHARGED|NET PAY|FARE|RAZEM|SUMA|TOPLAM|EYNOAO)\b|ΣΥΝΟΛ|ΣYNOΛ|合計|合计|总计|總計|합계|कुल|योग');
+    r'\b(T[O0]TA[L1](E|EN)?|GESAMT(BETRAG)?|SUMME|BRUTTO|IMPORTE|MONTANT|PAID|BETRAG|DUE|PAYABLE|AMOUNT|BILLED|CHARGED|NET PAY|RAZEM|SUMA|TOPLAM|EYNOAO)\b|ΣΥΝΟΛ|ΣYNOΛ|合計|合计|总计|總計|합계|कुल|योग');
 final _card = RegExp(
     r'\b(VISA|MASTER\s?CARD|AMEX|CREDIT|DEBIT|CARD|CARTE|KARTE)\b|ΚΑΡΤΑ');
 final _header = RegExp(
@@ -107,7 +137,7 @@ int _score(String s) {
   if (_tax.hasMatch(s) && !s.contains('INCL')) return 0;
   if (_tip.hasMatch(s) && !s.contains('TOTAL WITH')) return 0;
   if (_total.hasMatch(s)) return 4;
-  if (_card.hasMatch(s)) return 2;
+  if (_card.hasMatch(s) || s.contains('FARE')) return 2;
   return 1;
 }
 
@@ -142,10 +172,7 @@ ExtractionResult parseReceiptPhoto(String text,
     for (final number in numbers.reversed) {
       final token = number[0]!.trim();
       var label = upper.substring(0, number.start).trim();
-      if (!_letters.hasMatch(_money.allMatches(label).isEmpty
-              ? label
-              : label.replaceAll(_money, '')) &&
-          prev.isNotEmpty) {
+      if (!_letters.hasMatch(label.replaceAll(_money, '')) && prev.isNotEmpty) {
         label = prev;
       }
       final rank = _score(label);
@@ -165,11 +192,18 @@ ExtractionResult parseReceiptPhoto(String text,
       final value = double.tryParse(
           normalized.substring(0, split).replaceAll(RegExp('[.,]'), '') +
               (decimal ? '.${normalized.substring(split + 1)}' : ''));
-      if (value == null || value > 999999999 || value <= 0) continue;
+      if (value == null || value > 999999999) continue;
+      if (value == 0) {
+        if (rank >= 4 && !label.contains('BALANCE') && !label.contains('DUE')) {
+          best = rank;
+          result.totalAmount = 0;
+        }
+        break;
+      }
       used = true;
       final negative = token.startsWith('-') ||
           token.startsWith('−') ||
-          label.endsWith('-') ||
+          label.replaceAll(_money, '').trim().endsWith('-') ||
           label.endsWith('(') && upper.endsWith(')');
       if (!_exclude.hasMatch(label)) {
         result.prices.add((row: row, amount: value));
@@ -211,6 +245,7 @@ ExtractionResult parseReceiptPhoto(String text,
         !used &&
         _letters.hasMatch(row) &&
         !_date.hasMatch(row) &&
+        !_namedDate.hasMatch(row) &&
         !_header.hasMatch(upper) &&
         _score(upper) == 1 &&
         !_tax.hasMatch(upper)) {
@@ -220,11 +255,13 @@ ExtractionResult parseReceiptPhoto(String text,
       result.merchantConfidence = ConfidenceLevel.medium;
     }
   }
-  result.amountConfidence = best >= 4 && !ambiguous
-      ? ConfidenceLevel.high
-      : best >= 2
-          ? ConfidenceLevel.medium
-          : ConfidenceLevel.low;
+  result.amountConfidence = result.totalAmount == 0
+      ? ConfidenceLevel.low
+      : best >= 4 && !ambiguous
+          ? ConfidenceLevel.high
+          : best >= 2
+              ? ConfidenceLevel.medium
+              : ConfidenceLevel.low;
   result.hasLineItems = result.lineItems.isNotEmpty;
   final date = _receiptDate(text, result.currency!);
   if (date != null) {

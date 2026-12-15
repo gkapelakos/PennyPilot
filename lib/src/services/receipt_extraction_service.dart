@@ -38,7 +38,8 @@ class ReceiptExtractionService {
     result.tipAmount = amountExtraction.tip;
     result.amountConfidence = amountExtraction.confidence;
 
-    final dateExtraction = _extractDate(emailBody, emailSubject);
+    final dateExtraction =
+        _extractDate(emailBody, emailSubject, result.currency ?? 'USD');
     result.date = dateExtraction.date;
     result.dateConfidence = dateExtraction.confidence;
 
@@ -310,6 +311,18 @@ class ReceiptExtractionService {
           total == null ? ConfidenceLevel.medium : ConfidenceLevel.high;
     }
 
+    // Some HTML invoices put the currency and price on separate rows or
+    // use a localized heading. Accept a clearly labelled total in those cases.
+    if (total == null &&
+        body.length < 100000 &&
+        _money.hasMatch(body.toUpperCase())) {
+      final receipt = parseReceiptPhoto(body);
+      if (receipt.amountConfidence == ConfidenceLevel.high && !receipt.refund) {
+        extraction.total = receipt.totalAmount;
+        extraction.currency = receipt.currency;
+        extraction.confidence = ConfidenceLevel.high;
+      }
+    }
     // Look for subtotal/tax/discount/tip
     extraction.subtotal =
         _extractValueNear(body, ['subtotal', 'sub-total', 'items total']);
@@ -334,44 +347,14 @@ class ReceiptExtractionService {
     return null;
   }
 
-  /// Extract date from email
-  DateExtraction _extractDate(String body, String subject) {
-    // Try to find dates in both subject and body, subject often has the actual "Order Date"
-    final searchArea = '$subject\n$body';
-
-    final datePatterns = [
-      RegExp(r'(\d{1,2})/(\d{1,2})/(\d{2,4})'), // MM/DD/YYYY or DD/MM/YYYY
-      RegExp(r'(\d{4})-(\d{2})-(\d{2})'), // YYYY-MM-DD
-      RegExp(r'(\w{3,9})\s+(\d{1,2}),?\s+(\d{4})'), // Month DD, YYYY
-      RegExp(r'(\d{1,2})\s+(\w{3,9})\s+(\d{4})'), // DD Month YYYY
-      RegExp(r'(\d{1,2})-(\w{3,9})-(\d{4})'), // DD-Mon-YYYY
-    ];
-
-    for (var pattern in datePatterns) {
-      final matches = pattern.allMatches(searchArea);
-      for (var match in matches) {
-        try {
-          final date = _parseDate(match.group(0)!);
-          if (date != null) {
-            // Basic sanity check: date shouldn't be in the far future
-            if (date.isBefore(DateTime.now().add(const Duration(days: 1)))) {
-              return DateExtraction(
-                date: date,
-                confidence: ConfidenceLevel.high,
-              );
-            }
-          }
-        } catch (e) {
-          _logger.fine('Failed to parse date: ${match.group(0)}');
-        }
-      }
+  DateExtraction _extractDate(String body, String subject, String currency) {
+    final parsed = _receiptDate('$subject\n$body', currency);
+    if (parsed != null &&
+        parsed.isBefore(DateTime.now().add(const Duration(days: 1)))) {
+      return DateExtraction(date: parsed, confidence: ConfidenceLevel.high);
     }
-
-    // Fallback to current date
     return DateExtraction(
-      date: DateTime.now(),
-      confidence: ConfidenceLevel.low,
-    );
+        date: DateTime.now(), confidence: ConfidenceLevel.low);
   }
 
   /// Extract line items from email body
@@ -438,92 +421,11 @@ class ReceiptExtractionService {
     return double.tryParse(cleaned) ?? 0.0;
   }
 
-  /// Parse date string to DateTime
-  DateTime? _parseDate(String dateStr) {
-    try {
-      final cleaned = dateStr.replaceAll(RegExp(r'\s+'), ' ').trim();
-
-      // 1. Try ISO format
-      if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(cleaned)) {
-        return DateTime.parse(cleaned.substring(0, 10));
-      }
-
-      // 2. Try MM/DD/YYYY or DD/MM/YYYY (assuming US if / is used and MM < 13)
-      final slashMatch =
-          RegExp(r'(\d{1,2})/(\d{1,2})/(\d{2,4})').firstMatch(cleaned);
-      if (slashMatch != null) {
-        var day = int.parse(slashMatch.group(1)!);
-        var month = int.parse(slashMatch.group(2)!);
-        var year = int.parse(slashMatch.group(3)!);
-        if (year < 100) year += 2000;
-
-        // Simple swap if it looks like DD/MM
-        if (day > 12 && month <= 12) {
-          final tmp = day;
-          day = month;
-          month = tmp;
-        }
-
-        if (month <= 12 && day <= 31) {
-          return DateTime(year, month, day);
-        }
-      }
-
-      // 3. Try "Month DD, YYYY" or "DD Month YYYY"
-      const months = {
-        'jan': 1,
-        'feb': 2,
-        'mar': 3,
-        'apr': 4,
-        'may': 5,
-        'jun': 6,
-        'jul': 7,
-        'aug': 8,
-        'sep': 9,
-        'oct': 10,
-        'nov': 11,
-        'dec': 12,
-        'january': 1,
-        'february': 2,
-        'march': 3,
-        'april': 4,
-        'june': 6,
-        'july': 7,
-        'august': 8,
-        'september': 9,
-        'october': 10,
-        'november': 11,
-        'december': 12,
-      };
-
-      final monthNameMatch = RegExp(
-              r'(\w{3,9})\s+(\d{1,2}),?\s+(\d{4})|(\d{1,2})\s+(\w{3,9})\s+(\d{4})')
-          .firstMatch(cleaned);
-      if (monthNameMatch != null) {
-        String? mName = monthNameMatch.group(1) ?? monthNameMatch.group(5);
-        String? dStr = monthNameMatch.group(2) ?? monthNameMatch.group(4);
-        String? yStr = monthNameMatch.group(3) ?? monthNameMatch.group(6);
-
-        if (mName != null && dStr != null && yStr != null) {
-          final mVal = months[mName.toLowerCase()];
-          if (mVal != null) {
-            return DateTime(int.parse(yStr), mVal, int.parse(dStr));
-          }
-        }
-      }
-    } catch (e) {
-      _logger.fine('Date parse error: $e');
-    }
-    return null;
-  }
-
-  /// Capitalize first letter
   String _capitalize(String text) {
     if (text.isEmpty) return text;
     return text[0].toUpperCase() + text.substring(1);
   }
 
-  /// Calculate overall confidence
   ConfidenceLevel _calculateOverallConfidence(
     ConfidenceLevel merchant,
     ConfidenceLevel amount,

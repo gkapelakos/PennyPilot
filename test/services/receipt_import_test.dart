@@ -95,6 +95,25 @@ void main() {
     expect(await service.scanEmails(account: account), 0);
     verify(() => auth.messages(account)).called(2);
   });
+  test('Switching Gmail connection methods does not duplicate a receipt',
+      () async {
+    ReceiptMail receipt(String id) => ReceiptMail(
+        id,
+        mail.sender,
+        'Your receipt',
+        '03/04/2025\nSubtotal 109,00 €\nTOTAL TTC\n127,45 €',
+        day,
+        messageId: '<invoice@shop.example>');
+    when(() => auth.messages(account))
+        .thenAnswer((_) => Stream.value(receipt('abc')));
+    expect(await service.scanEmails(), 1);
+    when(() => auth.messages(account))
+        .thenAnswer((_) => Stream.value(receipt('7:42')));
+    expect(await service.scanEmails(), 0);
+    final tx = (await db.transactionModels.where().findAll()).single;
+    expect(tx.amount, 127.45);
+    expect(tx.date, DateTime(2025, 4, 3));
+  });
   test('Provider failures are safe to display and do not advance sync time',
       () async {
     when(() => auth.messages(account))
