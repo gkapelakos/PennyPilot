@@ -57,6 +57,9 @@ jobs:
           test -n "$GOOGLE_SERVICES_JSON" || (echo "Missing GOOGLE_SERVICES_JSON repository secret" && exit 1)
           echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
+      - name: Check Android OAuth registration
+        run: python3 tool/check_google_client.py
+
       - name: Verify release tag matches app version
         run: |
           APP_VERSION=$(sed -n "s/^version: *//p" pubspec.yaml | cut -d+ -f1)

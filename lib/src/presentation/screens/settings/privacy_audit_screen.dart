@@ -41,7 +41,7 @@ class PrivacyAuditScreen extends ConsumerWidget {
           const ListTile(
               title: Text('Mail access'),
               subtitle: Text(
-                  'Gmail and Outlook use read permissions. iCloud uses an app-specific password with IMAP. PennyPilot opens the inbox in read-only mode. Saved account details and credentials use secure storage.')),
+                  'Google and Microsoft sign-in request read permissions. App-specific passwords for Gmail and iCloud can grant broader access. PennyPilot opens the inbox in read-only mode. Saved account details and credentials use secure storage.')),
           const ListTile(
               title: Text('Receipts and exports'),
               subtitle: Text(

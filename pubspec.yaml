@@ -87,6 +87,7 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/pennypilot_logo.png
+    - assets/sample_receipt.png
     - assets/lottie/
 
 

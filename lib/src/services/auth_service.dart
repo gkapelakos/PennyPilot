@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,14 @@ const _scopes = [
 ];
 
 class AuthService extends AsyncNotifier<List<MailAccount>> {
-  final _google = GoogleSignIn(scopes: GoogleOAuthConfig.gmailReadOnlyScopes);
+  AuthService({GoogleSignIn? google, this.clientFactory, this.imapFactory})
+      : _google = google ??
+            GoogleSignIn(scopes: GoogleOAuthConfig.gmailReadOnlyScopes);
+  final GoogleSignIn _google;
+  final http.Client Function()? clientFactory;
+  final ImapMailbox Function(MailProvider)? imapFactory;
+  ImapMailbox _mailbox(MailProvider p) =>
+      imapFactory?.call(p) ?? ImapMailbox(p);
   final _appAuth = const FlutterAppAuth();
   SecureStorageService get _storage =>
       ref.read(secureStorageServiceProvider.notifier);
@@ -76,26 +84,69 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
         secret: secret);
   }
 
-  MailApi _gmail(GoogleSignInAccount user) =>
-      MailApi(MailProvider.gmail, (refresh) async {
-        _checkOnline();
-        if (refresh) await user.clearAuthCache();
-        return (await user.authentication).accessToken ?? (throw _reconnect);
-      });
+  MailApi _gmail(GoogleSignInAccount user) {
+    String? access;
+    return MailApi(MailProvider.gmail, (refresh) async {
+      _checkOnline();
+      if (refresh) {
+        await user.clearAuthCache();
+        access = null;
+      }
+      access ??= (await user.authentication).accessToken;
+      if (access == null || access!.isEmpty) throw _reconnect;
+      return access!;
+    }, client: clientFactory?.call());
+  }
+
+  Stream<ReceiptMail> _imapMessages(
+      MailAccount account, String password, String? sender) async* {
+    final mailbox = _mailbox(account.provider);
+    try {
+      final inbox = await mailbox.open(account.address, password);
+      yield* mailbox.messages(inbox, sender: sender);
+    } finally {
+      await mailbox.close();
+    }
+  }
 
   Future<bool> connect(MailProvider provider,
       {String email = '', String password = ''}) async {
     _checkOnline();
-    await future;
+    final previous =
+        (await future).where((a) => a.provider == provider).firstOrNull;
     try {
+      if (provider == MailProvider.icloud ||
+          provider == MailProvider.gmail && email.isNotEmpty) {
+        final address = email.trim().toLowerCase();
+        final secret = password.replaceAll(RegExp(r'\s+'), '');
+        final mailbox = _mailbox(provider);
+        try {
+          await mailbox.open(address, secret);
+          await _save(
+              MailAccount(provider, address,
+                  previous?.address == address ? previous?.lastSync : null),
+              secret: secret);
+        } finally {
+          await mailbox.close();
+        }
+        return true;
+      }
       switch (provider) {
         case MailProvider.gmail:
+          // Failed profile checks can leave the SDK signed in. Explicit retries
+          // must reopen the account picker rather than reusing a stale user.
+          if (_google.currentUser != null) await _google.signOut();
           final user = await _google.signIn();
           if (user == null) return false;
           final api = _gmail(user);
           try {
-            await api.profile();
-            await _save(MailAccount(provider, user.email));
+            final address = await api.profile();
+            if (address.toLowerCase() != user.email.toLowerCase()) {
+              throw _reconnect;
+            }
+            await api.checkGmail();
+            await _save(MailAccount(provider, user.email,
+                previous?.address == user.email ? previous?.lastSync : null));
           } finally {
             api.close();
           }
@@ -118,13 +169,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
             api.close();
           }
         case MailProvider.icloud:
-          final mailbox = AppleMailbox();
-          try {
-            await mailbox.open(email, password);
-            await _save(MailAccount(provider, email), secret: password);
-          } finally {
-            await mailbox.close();
-          }
+          throw _reconnect;
       }
       return true;
     } on FlutterAppAuthUserCancelledException {
@@ -134,7 +179,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
       if (provider == MailProvider.gmail &&
           e.message?.contains('10:') == true) {
         throw const MailFailure(
-            'Google sign-in is unavailable for this Android signing key.');
+            'Google does not recognize this build. Try a Google app password if your account supports it.');
       }
       throw MailFailure(
           '${provider.label} sign-in failed. Check your connection and account permissions.');
@@ -146,6 +191,10 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     final secret = await _secret(account);
     switch (account.provider) {
       case MailProvider.gmail:
+        if (secret != null) {
+          yield* _imapMessages(account, secret, sender);
+          return;
+        }
         final user = _google.currentUser ?? await _google.signInSilently();
         if (user == null || user.email != account.address) throw _reconnect;
         final api = _gmail(user);
@@ -183,14 +232,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
           api.close();
         }
       case MailProvider.icloud:
-        final mailbox = AppleMailbox();
-        try {
-          final inbox =
-              await mailbox.open(account.address, secret ?? (throw _reconnect));
-          yield* mailbox.messages(inbox, sender: sender);
-        } finally {
-          await mailbox.close();
-        }
+        yield* _imapMessages(account, secret ?? (throw _reconnect), sender);
     }
   }
 
@@ -198,7 +240,9 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     final list = await future;
     await _storage.delete(_key(provider));
     state = AsyncData(list.where((item) => item.provider != provider).toList());
-    if (provider == MailProvider.gmail) await _google.signOut();
+    if (provider == MailProvider.gmail && _google.currentUser != null) {
+      await _google.signOut();
+    }
   }
 
   Future<void> signOut() async {

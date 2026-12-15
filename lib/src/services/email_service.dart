@@ -104,7 +104,8 @@ class EmailService {
   Future<TransactionModel?> _process(
       MailAccount account, ReceiptMail message, String address,
       {required bool preview}) async {
-    final id = '${account.key}:${message.id}';
+    final id =
+        '${account.key}:${account.provider == MailProvider.gmail ? message.stableId : message.id}';
     final legacy = account.provider == MailProvider.gmail ? message.id : null;
     if (await _exists(id, legacy) ||
         (await _preference(address))?.scanEnabled == false) {

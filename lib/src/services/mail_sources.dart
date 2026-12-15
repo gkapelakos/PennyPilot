@@ -37,18 +37,30 @@ String mailError(Object e) => e is MailFailure
 class ReceiptMail {
   final String id, sender, subject, body;
   final DateTime date;
-  const ReceiptMail(this.id, this.sender, this.subject, this.body, this.date);
+  final String? messageId;
+  const ReceiptMail(this.id, this.sender, this.subject, this.body, this.date,
+      {this.messageId});
+  // Gmail API IDs and IMAP UIDs differ. The MIME identifier survives a switch.
+  String get stableId => messageId == null || messageId!.trim().isEmpty
+      ? id
+      : 'mime-${sha256.convert(utf8.encode(messageId!.trim()))}';
 
   factory ReceiptMail.mime(String id, imap.MimeMessage message) {
     final plain = message.decodeTextPlainPart();
+    final rich = message.decodeTextHtmlPart();
+    final body = plain?.trim() ?? '';
+    final htmlBody = rich == null ? '' : _htmlText(rich);
+    final hasPrice = RegExp(r'\d[.,]\d{2}');
     return ReceiptMail(
         id,
         message.decodeHeaderValue('from') ?? '',
         message.decodeSubject() ?? '',
-        plain != null && plain.trim().isNotEmpty
-            ? plain
-            : _htmlText(message.decodeTextHtmlPart() ?? ''),
-        message.decodeDate()?.toLocal() ?? DateTime.now());
+        body.isEmpty ||
+                (!hasPrice.hasMatch(body) && hasPrice.hasMatch(htmlBody))
+            ? htmlBody
+            : body,
+        message.decodeDate()?.toLocal() ?? DateTime.now(),
+        messageId: message.getHeaderValue('message-id'));
   }
 
   static String _htmlText(String value) {
@@ -73,7 +85,15 @@ const _subjects = [
   'bill',
   'Rechnung',
   'facture',
-  'απόδειξη'
+  'απόδειξη',
+  'τιμολόγιο',
+  'recibo',
+  'quittung',
+  'ricevuta',
+  'faktura',
+  'your trip',
+  'your ride',
+  'purchase'
 ];
 const _timeout = Duration(seconds: 30);
 const _limit = 100;
@@ -107,6 +127,18 @@ class MailApi {
         .then(http.Response.fromStream)
         .timeout(_timeout);
     if (response.statusCode == 401 && retry) return _get(uri, retry: false);
+    if (response.statusCode == 403 && provider == MailProvider.gmail) {
+      final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+      if (body.contains('accessNotConfigured') ||
+          body.contains('SERVICE_DISABLED')) {
+        throw const MailFailure(
+            'The Gmail API is disabled for this build. Try a Google app password if your account supports it.');
+      }
+    }
+    if (response.statusCode == 429) {
+      throw MailFailure(
+          '${provider.label} is limiting requests. Try again in a few minutes.');
+    }
     if ([401, 403].contains(response.statusCode)) {
       throw MailFailure(
           '${provider.label} denied mail access. Reconnect and allow read access.');
@@ -136,6 +168,15 @@ class MailApi {
     return email;
   }
 
+  Future<void> checkGmail() async {
+    // Do not store an account until a read request succeeds. No message bodies.
+    final list = await _get(Uri.https(_host, '/gmail/v1/users/me/messages',
+        {'maxResults': '1', 'fields': 'messages/id'}));
+    if (list.containsKey('messages') && list['messages'] is! List) {
+      throw const MailFailure('Gmail returned an invalid response.');
+    }
+  }
+
   Stream<ReceiptMail> gmail({String? sender}) async* {
     String? page;
     var remaining = _limit;
@@ -143,7 +184,7 @@ class MailApi {
       final result =
           await _get(Uri.https(_host, '/gmail/v1/users/me/messages', {
         'q':
-            'subject:(${_subjects.map((s) => '"$s"').join(' OR ')}) smaller:3M -in:trash -in:spam${sender == null ? '' : ' from:$sender'}',
+            'subject:(${_subjects.map((s) => '"$s"').join(' OR ')}) smaller:3M -in:trash -in:spam -in:sent -in:drafts${sender == null ? '' : ' from:$sender'}',
         'maxResults': '$remaining',
         if (page != null) 'pageToken': page
       }));
@@ -192,25 +233,37 @@ class MailApi {
   }
 }
 
-class AppleMailbox {
+class ImapMailbox {
   final imap.ImapClient client;
-  AppleMailbox({imap.ImapClient? client})
+  final MailProvider provider;
+  ImapMailbox(this.provider, {imap.ImapClient? client})
       : client = client ?? imap.ImapClient(defaultResponseTimeout: _timeout);
   Future<imap.Mailbox> open(String email, String password) async {
-    if (!RegExp(r'^[a-z0-9._+-]+@(icloud|me|mac)\.com$', caseSensitive: false)
+    final google = provider == MailProvider.gmail;
+    if (google) {
+      if (!RegExp(r'^[a-z0-9._+-]+@(gmail|googlemail)\.com$',
+                  caseSensitive: false)
+              .hasMatch(email) ||
+          !RegExp(r'^[a-z]{16}$').hasMatch(password)) {
+        throw const MailFailure(
+            'Enter your Gmail address and the 16 letters from Google App Passwords.');
+      }
+    } else if (provider != MailProvider.icloud ||
+        !RegExp(r'^[a-z0-9._+-]+@(icloud|me|mac)\.com$', caseSensitive: false)
             .hasMatch(email) ||
         !RegExp(r'^[a-zA-Z]{4}(-[a-zA-Z]{4}){3}$').hasMatch(password)) {
       throw const MailFailure(
           'Use an iCloud Mail address and a 16-letter app-specific password with hyphens.');
     }
     await client
-        .connectToServer('imap.mail.me.com', 993, isSecure: true)
+        .connectToServer(google ? 'imap.gmail.com' : 'imap.mail.me.com', 993,
+            isSecure: true)
         .timeout(_timeout);
     try {
       await client.login(email, password);
     } on imap.ImapException {
-      throw const MailFailure(
-          'iCloud sign-in failed. Check your address and app-specific password.');
+      throw MailFailure(
+          '${provider.label} sign-in failed. Check your address and app-specific password.');
     }
     return client.examineMailbox(imap.Mailbox(
         encodedName: 'INBOX',

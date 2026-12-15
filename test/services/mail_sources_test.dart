@@ -98,7 +98,8 @@ void main() {
       () async {
     final imap = FakeImap();
     await expectLater(
-        AppleMailbox(client: imap).open('test@icloud.com', 'password'),
+        ImapMailbox(MailProvider.icloud, client: imap)
+            .open('test@icloud.com', 'password'),
         throwsA(isA<MailFailure>()));
     verifyZeroInteractions(imap);
   });
@@ -122,7 +123,9 @@ void main() {
         flags: [imap.MailboxFlag.inbox],
         pathSeparator: '/',
         uidValidity: 7);
-    final entry = await AppleMailbox(client: client).messages(box).single;
+    final entry = await ImapMailbox(MailProvider.icloud, client: client)
+        .messages(box)
+        .single;
     expect(entry.id, '7:42');
     expect(entry.subject, 'Receipt');
     expect(entry.body, contains('12,49 €'));

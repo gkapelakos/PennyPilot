@@ -4,6 +4,8 @@ import 'package:pennypilot/src/data/models/receipt_line_item_model.dart';
 import 'package:pennypilot/src/services/merchant_normalization_service.dart';
 import 'package:pennypilot/src/services/llm_extraction_service.dart';
 
+part 'receipt_photo.dart';
+
 class ReceiptExtractionService {
   final MerchantNormalizationService _merchantService;
   final LLMExtractionService? _llmService;
@@ -75,58 +77,16 @@ class ReceiptExtractionService {
     return result;
   }
 
-  /// Extract receipt data from raw OCR text (from physical receipt scan)
-  Future<ExtractionResult> extractReceiptFromOCRText(String ocrText) async {
-    _logger.info('Extracting receipt from OCR text');
-
-    final result = ExtractionResult();
-
-    // 1. Try Deterministic Extraction (Regex-based)
-    final lines =
-        ocrText.split('\n').where((l) => l.trim().isNotEmpty).toList();
-    result.rawMerchantName =
-        lines.isNotEmpty ? lines.first.trim() : 'Unknown Merchant';
-    result.merchantConfidence =
-        lines.isNotEmpty ? ConfidenceLevel.medium : ConfidenceLevel.low;
-
-    final amountExtraction = _extractAmounts(ocrText, '');
-    result.totalAmount = amountExtraction.total;
-    result.currency = amountExtraction.currency;
-    result.subtotalAmount = amountExtraction.subtotal;
-    result.taxAmount = amountExtraction.tax;
-    result.amountConfidence = amountExtraction.confidence;
-
-    final dateExtraction = _extractDate(ocrText, '');
-    result.date = dateExtraction.date;
-    result.dateConfidence = dateExtraction.confidence;
-
-    final lineItems = _extractLineItems(ocrText);
-    result.lineItems = lineItems;
-    result.hasLineItems = lineItems.isNotEmpty;
-
-    // 2. OCR is often messy, so heavily rely on LLM if available
-    if (_llmService != null &&
-        (result.overallConfidence == ConfidenceLevel.low ||
-            result.totalAmount == 0 ||
-            result.lineItems.length < 2)) {
-      _logger.info(
-          'Confidence low or data incomplete, trying LLM extraction for OCR text...');
-      final llmResult = await _llmService.extractFromText(ocrText);
-      if (llmResult != null) {
-        _applyLLMResult(result, llmResult);
-      }
-    }
-
-    // Normalize merchant
-    result.merchantName =
-        await _merchantService.normalizeMerchantName(result.rawMerchantName);
-
+  Future<ExtractionResult> extractReceiptFromOCRText(String text,
+      {String preferredCurrency = 'USD'}) async {
+    final result =
+        parseReceiptPhoto(text, preferredCurrency: preferredCurrency);
+    result.merchantName = await _merchantService
+        .normalizeMerchantName(result.rawMerchantName, recordUsage: false);
     result.overallConfidence = _calculateOverallConfidence(
-      result.merchantConfidence,
-      result.amountConfidence,
-      result.dateConfidence,
-    );
-
+        result.merchantConfidence,
+        result.amountConfidence,
+        result.dateConfidence);
     return result;
   }
 
@@ -608,6 +568,8 @@ class ExtractionResult {
   DateTime date = DateTime.now();
   List<LineItemData> lineItems = [];
   bool hasLineItems = false;
+  bool refund = false;
+  final prices = <({String row, double amount})>[];
 
   ConfidenceLevel merchantConfidence = ConfidenceLevel.low;
   ConfidenceLevel amountConfidence = ConfidenceLevel.low;

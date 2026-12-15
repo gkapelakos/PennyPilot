@@ -16,7 +16,8 @@ class ConnectEmailScreen extends ConsumerStatefulWidget {
 
 class _ConnectState extends ConsumerState<ConnectEmailScreen> {
   MailProvider? busy;
-  Future<void> change(MailProvider provider, MailAccount? account) async {
+  Future<void> change(MailProvider provider, MailAccount? account,
+      {bool appPassword = false}) async {
     if (busy != null) return;
     final auth = ref.read(authServiceProvider.notifier);
 
@@ -44,9 +45,9 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
         return;
       }
       var credentials = ('', '');
-      if (provider == MailProvider.icloud) {
+      if (provider == MailProvider.icloud || appPassword) {
         final values = await showDialog<(String, String)>(
-            context: context, builder: (_) => const _AppleSignIn());
+            context: context, builder: (_) => _AppPassword(provider));
         if (values == null) return;
         credentials = values;
       }
@@ -88,7 +89,7 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
                       Text(
                           local
                               ? 'Email is paused. Turn off local-only mode in Privacy to connect or scan.'
-                              : 'Choose an inbox to import receipts. Each scan checks up to 100 recent matching messages. PennyPilot processes them on this device.',
+                              : 'Scan up to 100 matching emails per inbox. Processing stays on this device.',
                           style: theme.textTheme.bodyLarge),
                       const SizedBox(height: 18),
                       for (final provider in MailProvider.values)
@@ -150,6 +151,23 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
                                         !local
                                     ? () => change(provider, null)
                                     : null),
+                            if (!local && provider == MailProvider.gmail)
+                              Wrap(alignment: WrapAlignment.center, children: [
+                                if (account != null)
+                                  TextButton(
+                                      onPressed: busy == null
+                                          ? () => change(provider, null)
+                                          : null,
+                                      child:
+                                          const Text('Reconnect with Google')),
+                                TextButton(
+                                    onPressed: busy == null
+                                        ? () => change(provider, null,
+                                            appPassword: true)
+                                        : null,
+                                    child: const Text(
+                                        'Use a Google app password')),
+                              ]),
                             if (account != null && configured && !local)
                               Padding(
                                   padding:
@@ -176,13 +194,14 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
   }
 }
 
-class _AppleSignIn extends StatefulWidget {
-  const _AppleSignIn();
+class _AppPassword extends StatefulWidget {
+  final MailProvider provider;
+  const _AppPassword(this.provider);
   @override
-  State<_AppleSignIn> createState() => _AppleState();
+  State<_AppPassword> createState() => _PasswordState();
 }
 
-class _AppleState extends State<_AppleSignIn> {
+class _PasswordState extends State<_AppPassword> {
   final address = TextEditingController();
   final password = TextEditingController();
   @override
@@ -193,44 +212,57 @@ class _AppleState extends State<_AppleSignIn> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-          scrollable: true,
-          title: const Text('iCloud Mail'),
-          content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                    'Create an app-specific password under Sign-In and Security. It will be stored in secure storage on this device. Never enter your Apple Account password.'),
-                TextButton(
-                    onPressed: () => launchUrl(
-                        Uri.https('account.apple.com', '/'),
-                        mode: LaunchMode.externalApplication),
-                    child: const Text('Open Apple Account')),
-                TextField(
-                    controller: address,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    decoration: const InputDecoration(
-                        labelText: 'iCloud Mail address')),
-                const SizedBox(height: 16),
-                TextField(
-                    controller: password,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: const InputDecoration(
-                        labelText: 'App-specific password',
-                        hintText: 'xxxx-xxxx-xxxx-xxxx')),
-              ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child:
-                    Text(MaterialLocalizations.of(context).cancelButtonLabel)),
-            FilledButton(
-                onPressed: () => Navigator.pop(context,
-                    (address.text.trim().toLowerCase(), password.text.trim())),
-                child: const Text('Connect'))
-          ]);
+  Widget build(BuildContext context) {
+    final gmail = widget.provider == MailProvider.gmail;
+    return AlertDialog(
+        scrollable: true,
+        title: Text(gmail ? 'Gmail app password' : 'iCloud Mail'),
+        content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(gmail
+                  ? 'For personal Gmail accounts with 2-Step Verification. Create a password for PennyPilot in Google App Passwords. Some accounts do not offer this option.'
+                  : 'Create an app-specific password in Apple Account under Sign-In and Security.'),
+              const SizedBox(height: 8),
+              const Text(
+                  'Use only an app password. It can grant broad mail access. PennyPilot stores it securely on this device and opens the inbox read-only.'),
+              TextButton(
+                  onPressed: () => launchUrl(
+                      gmail
+                          ? Uri.https('myaccount.google.com', '/apppasswords')
+                          : Uri.https('account.apple.com', '/'),
+                      mode: LaunchMode.externalApplication),
+                  child: Text(gmail
+                      ? 'Open Google App Passwords'
+                      : 'Open Apple Account')),
+              TextField(
+                  controller: address,
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                      labelText:
+                          gmail ? 'Gmail address' : 'iCloud Mail address')),
+              const SizedBox(height: 16),
+              TextField(
+                  controller: password,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                      labelText: 'App-specific password',
+                      hintText: gmail
+                          ? 'xxxx xxxx xxxx xxxx'
+                          : 'xxxx-xxxx-xxxx-xxxx')),
+            ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(context,
+                  (address.text.trim().toLowerCase(), password.text.trim())),
+              child: const Text('Connect'))
+        ]);
+  }
 }

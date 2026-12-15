@@ -73,6 +73,8 @@ void main() {
     if (outlookClientId.isEmpty) {
       expect(find.textContaining('Unavailable in this build'), findsOneWidget);
     }
+    await tester.ensureVisible(find.byTooltip('Disconnect'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Disconnect'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Disconnect'));

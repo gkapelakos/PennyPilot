@@ -27,3 +27,7 @@
 -keep class androidx.work.impl.WorkDatabase_Impl {
     <init>();
 }
+
+# Tesseract and Leptonica call Java methods by name through JNI.
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }
