@@ -62,9 +62,13 @@ class MainActivity : FlutterFragmentActivity() {
         val options = BitmapFactory.Options()
         options.inJustDecodeBounds = true
         BitmapFactory.decodeFile(path, options)
-        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 3000) {
-            options.inSampleSize *= 2
-        }
+        // BitmapFactory treats 0 as 1 internally, but a new Options object
+        // can still report 0 after a bounds-only decode on Android 16.
+        var sampleSize = 1
+        val longest = maxOf(options.outWidth, options.outHeight)
+        if (longest <= 0) return null
+        while (longest / sampleSize > 3000) sampleSize *= 2
+        options.inSampleSize = sampleSize
         options.inJustDecodeBounds = false
         val rotation = ExifInterface(path).rotationDegrees
         val original = BitmapFactory.decodeFile(path, options) ?: return null
