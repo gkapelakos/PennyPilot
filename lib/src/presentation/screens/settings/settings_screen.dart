@@ -1,3 +1,6 @@
+import '../../providers/privacy_provider.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import '../../widgets/choice_field.dart';
 import 'package:flutter/material.dart';
 import 'package:pennypilot/src/presentation/screens/settings/manage_categories_screen.dart';
 import 'package:pennypilot/src/presentation/screens/settings/privacy_security_screen.dart';
@@ -8,10 +11,10 @@ import 'package:pennypilot/src/presentation/screens/settings/email_scanner_contr
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/presentation/providers/theme_provider.dart';
-import 'package:pennypilot/src/presentation/providers/email_provider.dart';
+import 'package:pennypilot/src/presentation/widgets/status_dialogs.dart';
 import 'package:pennypilot/src/services/auth_service.dart';
 
-import 'package:pennypilot/src/presentation/screens/settings/manage_accounts_screen.dart';
+import 'package:pennypilot/src/presentation/screens/auth/connect_email_screen.dart';
 import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pennypilot/src/services/update_service.dart';
@@ -38,6 +41,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _checkForUpdates() async {
     try {
+      if (ref.read(isLocalOnlyModeProvider)) {
+        final version = (await PackageInfo.fromPlatform()).version;
+        if (mounted) {
+          setState(() {
+            _appVersion = version;
+            _checkingForUpdates = false;
+          });
+        }
+        return;
+      }
       final result = await _updateService.checkForUpdates();
       if (!mounted) return;
       setState(() {
@@ -53,13 +66,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _showVersionDetails() async {
     if (_checkingForUpdates) return;
+    if (ref.read(isLocalOnlyModeProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.localOnlyMode)));
+      return;
+    }
     if (_updateInfo == null) {
       await _checkForUpdates();
     }
     if (!mounted) return;
 
     final update = _updateInfo;
-    if (update == null || !update.updateAvailable) {
+    if (update == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not check for updates. Try again later.')));
+      return;
+    }
+    if (!update.updateAvailable) {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -109,7 +132,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final connectedEmails =
-        ref.watch(authServiceProvider.notifier).connectedEmails;
+        ref.watch(authServiceProvider).valueOrNull ?? const [];
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -140,7 +163,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ManageAccountsScreen(),
+                            builder: (context) => const ConnectEmailScreen(),
                           ),
                         ),
                       ),
@@ -241,7 +264,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ListTile(
                         leading: const Icon(Icons.refresh),
                         title: Text(l10n.rescanEmails),
-                        onTap: () => _rescanEmails(context, l10n),
+                        onTap: () => runMailScan(context, ref),
                       ),
                       ListTile(
                         leading: const Icon(Icons.backup),
@@ -381,146 +404,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Future<void> _rescanEmails(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) async {
-    try {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.scanningEmails)));
-      await ref.read(emailServiceProvider).scanEmails();
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.scanComplete)));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.scanFailed(e.toString()))));
-      }
+  Future<void> _showCurrencyPicker(BuildContext context, WidgetRef ref) async {
+    final code = await showChoices(context,
+        label: AppLocalizations.of(context)!.selectCurrency,
+        value: ref.read(appStateProvider).currencyCode,
+        options: {for (final c in currencyNames.keys) c: c},
+        description: currencyDescription);
+    if (mounted && code != null) {
+      await ref.read(appStateProvider.notifier).setCurrency(code);
     }
   }
 
-  void _showCurrencyPicker(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.7,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        expand: false,
-        builder: (context, scrollController) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                AppLocalizations.of(context)!.selectCurrency,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollController,
-                itemCount: popularCurrencies.length,
-                itemBuilder: (context, index) {
-                  final currency = popularCurrencies[index];
-                  final isSelected =
-                      ref.watch(appStateProvider).currencyCode == currency.code;
-
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: isSelected
-                          ? Theme.of(context).colorScheme.primaryContainer
-                          : Theme.of(context).colorScheme.surfaceContainerHigh,
-                      child: Text(
-                        currency.symbol,
-                        style: TextStyle(
-                          color: isSelected
-                              ? Theme.of(context).colorScheme.onPrimaryContainer
-                              : Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    title: Text(currency.name),
-                    subtitle: Text(currency.code),
-                    trailing: isSelected
-                        ? const Icon(Icons.check, color: Colors.green)
-                        : null,
-                    onTap: () {
-                      ref
-                          .read(appStateProvider.notifier)
-                          .setCurrency(currency.code);
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showLanguagePicker(BuildContext context, WidgetRef ref) {
-    final languages = [
-      {'code': 'en', 'name': 'English', 'native': 'English'},
-      {'code': 'de', 'name': 'German', 'native': 'Deutsch'},
-      {'code': 'fr', 'name': 'French', 'native': 'Français'},
-      {'code': 'el', 'name': 'Greek', 'native': 'Ελληνικά'},
-    ];
-
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Text(
-                AppLocalizations.of(context)!.selectLanguage,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ...languages.map((lang) {
-              final isSelected =
-                  ref.watch(appStateProvider).languageCode == lang['code'];
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: isSelected
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context).colorScheme.surfaceContainerHigh,
-                  child: Text(
-                    lang['native']![0].toUpperCase(),
-                    style: TextStyle(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.onPrimaryContainer
-                          : Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-                title: Text(lang['native']!),
-                subtitle: Text(lang['name']!),
-                trailing: isSelected
-                    ? const Icon(Icons.check, color: Colors.green)
-                    : null,
-                onTap: () {
-                  ref.read(appStateProvider.notifier).setLanguage(lang['code']);
-                  Navigator.pop(context);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
-    );
+  Future<void> _showLanguagePicker(BuildContext context, WidgetRef ref) async {
+    final code = await showChoices(context,
+        label: AppLocalizations.of(context)!.selectLanguage,
+        value: ref.read(appStateProvider).languageCode ??
+            AppLocalizations.of(context)!.localeName,
+        options: languageNames);
+    if (mounted && code != null) {
+      await ref.read(appStateProvider.notifier).setLanguage(code);
+    }
   }
 
   String _getLanguageName(String? code) {

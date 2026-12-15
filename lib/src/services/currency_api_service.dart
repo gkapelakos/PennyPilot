@@ -9,7 +9,9 @@ class CurrencyApiService {
 
   Future<Map<String, dynamic>> getExchangeRates() async {
     try {
-      final response = await http.get(Uri.parse(_apiUrl));
+      final response = await http
+          .get(Uri.parse(_apiUrl))
+          .timeout(const Duration(seconds: 12));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);

@@ -1,3 +1,6 @@
+import '../../widgets/merchant_category.dart';
+import '../../widgets/choice_field.dart';
+import '../../../core/parse_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -23,7 +26,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
   DateTime _nextRenewalDate = DateTime.now().add(const Duration(days: 30));
   SubscriptionFrequency _frequency = SubscriptionFrequency.monthly;
   final SubscriptionLifecycleState _state = SubscriptionLifecycleState.active;
-  int? _selectedCategoryId;
+  String? _chosen;
   bool _isLoading = false;
 
   @override
@@ -46,7 +49,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
     }
   }
 
-  Future<void> _saveSubscription() async {
+  Future<void> _saveSubscription(String name, int? categoryId) async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
@@ -56,12 +59,13 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
 
       final subscription = SubscriptionModel(
         serviceName: _nameController.text.trim(),
-        amount: double.parse(
-            _amountController.text.replaceAll(RegExp(r'[^0-9.]'), '')),
+        amount: parseAmount(_amountController.text)!,
+        currency: ref.read(appStateProvider).currencyCode,
         nextRenewalDate: _nextRenewalDate,
         frequency: _frequency,
         lifecycleState: _state,
-        categoryId: _selectedCategoryId,
+        categoryId: categoryId,
+        category: name,
         firstSeenDate: DateTime.now(),
         chargeCount: 0,
         frequencyConsistency: 100,
@@ -85,7 +89,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
       debugPrint('Add subscription fail: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Fixed-safe: ${e.toString()}')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.entryFailed)),
       );
     } finally {
       if (mounted) {
@@ -97,7 +101,10 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final categoriesAsync = ref.watch(categoriesProvider);
+    final book = MerchantCategories(ref);
+    final suggestion = book.suggest(_nameController.text);
+    final current =
+        _chosen ?? suggestion ?? AppLocalizations.of(context)!.other;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
@@ -116,17 +123,6 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurfaceVariant.withAlpha(102),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
                 Text(
                   l10n.addSubscription,
                   style: theme.textTheme.headlineSmall,
@@ -137,6 +133,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 // Service Name
                 TextFormField(
                   controller: _nameController,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.serviceName,
                     hintText: l10n.serviceNameHint,
@@ -166,9 +163,7 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                     if (value == null || value.isEmpty) {
                       return l10n.required;
                     }
-                    if (double.tryParse(
-                            value.replaceAll(RegExp(r'[^0-9.]'), '')) ==
-                        null) {
+                    if (parseAmount(value) == null) {
                       return l10n.invalid;
                     }
                     return null;
@@ -176,50 +171,23 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                // Category selection
-                categoriesAsync.when(
-                  data: (categories) => DropdownButtonFormField<int>(
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      prefixIcon: const Icon(Icons.category),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    initialValue: _selectedCategoryId,
-                    items: categories
-                        .map((c) => DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.name),
-                            ))
-                        .toList(),
-                    onChanged: (val) =>
-                        setState(() => _selectedCategoryId = val),
-                  ),
-                  loading: () => const LinearProgressIndicator(),
-                  error: (e, s) => Text(l10n.failedToLoad),
-                ),
+                CategoryField(
+                    current: current,
+                    choices: book.choices(l10n.other, current: current),
+                    suggested: _chosen == null && suggestion != null,
+                    onChanged: (c) => setState(() => _chosen = c)),
                 const SizedBox(height: 16),
-
-                // Frequency selection
-                DropdownButtonFormField<SubscriptionFrequency>(
-                  decoration: InputDecoration(
-                    labelText: l10n.billingCycle,
-                    prefixIcon: const Icon(Icons.repeat),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  initialValue: _frequency,
-                  items: SubscriptionFrequency.values
-                      .map((f) => DropdownMenuItem(
-                            value: f,
-                            child: Text(
-                                f.name[0].toUpperCase() + f.name.substring(1)),
-                          ))
-                      .toList(),
-                  onChanged: (val) => setState(() => _frequency = val!),
-                ),
+                ChoiceField<SubscriptionFrequency>(
+                    label: l10n.billingCycle,
+                    icon: Icons.repeat,
+                    value: _frequency,
+                    options: {
+                      for (final f in SubscriptionFrequency.values)
+                        if (f != SubscriptionFrequency.unknown)
+                          f: f.name[0].toUpperCase() + f.name.substring(1)
+                    },
+                    onChanged: (v) => setState(() => _frequency = v)),
                 const SizedBox(height: 16),
-
                 // Next Renewal Date
                 InkWell(
                   onTap: () => _selectDate(context),
@@ -250,7 +218,9 @@ class _AddSubscriptionSheetState extends ConsumerState<AddSubscriptionSheet> {
                 const SizedBox(height: 32),
 
                 FilledButton(
-                  onPressed: _isLoading ? null : _saveSubscription,
+                  onPressed: _isLoading
+                      ? null
+                      : () => _saveSubscription(current, book.ids[current]),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

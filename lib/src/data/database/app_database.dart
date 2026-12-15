@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
@@ -18,72 +19,81 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          await _normalizeCreationTimes();
+        },
         onUpgrade: (m, from, to) async {
-          if (from == 1) {
-            // V1 to V2: Add new columns or indexes if needed
-            // The tables.drift now includes 'receipts' which is new
-            await m.createTable(receipts);
-
-            // Add any other schema evolution here
-            // e.g., await m.addColumn(transactions, transactions.someNewColumn);
-          }
+          await transaction(() async {
+            if (from == 1) await m.createTable(receipts);
+            if (from < 3) await _normalizeCreationTimes();
+          });
         },
         beforeOpen: (details) async {
-          if (details.wasCreated) {
-            // If the database was just created, check for legacy v1 files (raw SQLite)
-            await _emergencyV1Migration();
-          }
+          if (details.wasCreated) await _importLegacyReceipts();
         },
       );
 
-  // --- Legacy Migration Logic ---
-
-  static Future<void> _emergencyV1Migration() async {
-    final docsDir = await getApplicationDocumentsDirectory();
-    final v1Path = p.join(docsDir.path, 'pennypilot.db');
-    final v1SqlitePath = p.join(docsDir.path, 'pennypilot.sqlite');
-
-    if (await File(v1Path).exists()) {
-      await _migrateRawV1toV2(v1Path);
-    } else if (await File(v1SqlitePath).exists()) {
-      // If we are migrating from the old drift v1 file to a new v2 file structure if needed
-      // But typically Drift handles this via onUpgrade if the filename is the same.
-      // The user requested a 'pennypilot_v2.db' specifically.
-    }
-  }
-
-  static Future<void> _migrateRawV1toV2(String v1Path) async {
-    final v1File = File(v1Path);
-    // Use a temporary database to read from the old file
-    final v1Db = AppDatabase._forFile(v1File);
-
-    try {
-      final rows = await v1Db.customSelect('SELECT * FROM receipts').get();
-      final v2Db = AppDatabase();
-
-      for (final row in rows) {
-        await v2Db.receiptDao.insertReceipt(ReceiptsCompanion.insert(
-          vendor: row.read<String>('vendor'),
-          amount: row.read<double>('amount'),
-          date: DateTime.tryParse(row.read<String>('date')) ?? DateTime.now(),
-        ));
+  // SQLite CURRENT_TIMESTAMP defaults produce UTC text. Drift expects
+  // integer Unix seconds. Preserve rows and IDs, including on v2 upgrades.
+  Future<void> _normalizeCreationTimes() async {
+    for (final table in allTables) {
+      final name = table.actualTableName;
+      if (!table.$columns.any((column) => column.$name == 'created_at')) {
+        continue;
       }
-
-      await v1Db.close();
-      await v1File.delete(); // Cleanup after successful migration
-    } catch (e) {
-      // Log error properly in a real app
-      debugPrint('Migration failed: $e');
-      await v1Db.close();
+      await customStatement('''
+        UPDATE "$name" SET created_at=CAST(strftime('%s', created_at) AS INTEGER)
+        WHERE typeof(created_at)='text' AND strftime('%s', created_at) IS NOT NULL
+      ''');
+      // Keep old table defaults working without rebuilding linked tables.
+      await customStatement('''
+        CREATE TRIGGER IF NOT EXISTS "normalize_${name}_created_at"
+        AFTER INSERT ON "$name" WHEN typeof(NEW.created_at)='text'
+        BEGIN
+          UPDATE "$name" SET created_at=CAST(strftime('%s', NEW.created_at) AS INTEGER)
+          WHERE id=NEW.id;
+        END
+      ''');
     }
   }
 
-  // Helper for migration
-  AppDatabase._forFile(File file) : super(NativeDatabase(file));
+  // Raw v1 files have a different schema. Opening one as an AppDatabase
+  // would incorrectly run the current migrations against the source file.
+  Future<void> _importLegacyReceipts() async {
+    final folder = await getApplicationDocumentsDirectory();
+    final source = File(p.join(folder.path, 'pennypilot.db'));
+    if (!await source.exists()) return;
+    try {
+      final legacy =
+          sqlite.sqlite3.open(source.path, mode: sqlite.OpenMode.readOnly);
+      try {
+        final rows = legacy.select('SELECT vendor, amount, date FROM receipts');
+        await transaction(() async {
+          for (final row in rows) {
+            final raw = row['date'];
+            final date = raw is int
+                ? DateTime.fromMillisecondsSinceEpoch(
+                    raw.abs() < 100000000000 ? raw * 1000 : raw)
+                : DateTime.parse(raw as String);
+            await receiptDao.insertReceipt(ReceiptsCompanion.insert(
+                vendor: row['vendor'] as String,
+                amount: (row['amount'] as num).toDouble(),
+                date: date));
+          }
+        });
+      } finally {
+        legacy.dispose();
+      }
+    } catch (error) {
+      debugPrint(
+          'Legacy receipts could not be imported (${error.runtimeType}). Source retained.');
+    }
+  }
 
   // --- Existing Queries (Wrapped in DAOs or directly here for backward compatibility) ---
 

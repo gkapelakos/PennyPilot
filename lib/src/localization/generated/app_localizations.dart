@@ -99,6 +99,120 @@ abstract class AppLocalizations {
     Locale('fr')
   ];
 
+  /// No description provided for @monthlyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get monthlyBudget;
+
+  /// No description provided for @suggestedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested category'**
+  String get suggestedCategory;
+
+  /// No description provided for @welcomeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does your money go?'**
+  String get welcomeHeading;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track spending and recurring bills on this device. No account needed.'**
+  String get welcomeBody;
+
+  /// No description provided for @homeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeLabel;
+
+  /// No description provided for @activityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityLabel;
+
+  /// No description provided for @billsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billsLabel;
+
+  /// No description provided for @monthlyNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly net'**
+  String get monthlyNet;
+
+  /// No description provided for @emptyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries this month'**
+  String get emptyMonth;
+
+  /// No description provided for @startLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a purchase, payday or receipt to see your monthly totals here.'**
+  String get startLedger;
+
+  /// No description provided for @entryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save. Your entry is still here.'**
+  String get entryFailed;
+
+  /// No description provided for @keepCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in the selected currency'**
+  String get keepCurrency;
+
+  /// No description provided for @byDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spending'**
+  String get byDay;
+
+  /// No description provided for @noSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses this month'**
+  String get noSpending;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// No description provided for @nextBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payments'**
+  String get nextBills;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get lastMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
   /// No description provided for @safeToday.
   ///
   /// In en, this message translates to:
@@ -372,7 +486,7 @@ abstract class AppLocalizations {
   /// No description provided for @localOnlyModeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Disable all external connections except for OAuth authentication.'**
+  /// **'Pause email, exchange rates and update checks.'**
   String get localOnlyModeSubtitle;
 
   /// No description provided for @dataManagementSection.

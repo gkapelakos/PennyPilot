@@ -20,6 +20,7 @@ class BudgetService {
   Future<void> setBudget({
     int? categoryId,
     required double limitAmount,
+    String currency = 'USD',
     BudgetPeriod period = BudgetPeriod.monthly,
     bool rollover = false,
   }) async {
@@ -34,12 +35,18 @@ class BudgetService {
         ..createdAt = DateTime.now();
 
       budget.limitAmount = limitAmount;
+      budget.currency = currency;
       budget.period = period;
       budget.rollover = rollover;
       budget.updatedAt = DateTime.now();
 
       await _isar.budgetModels.put(budget);
     });
+  }
+
+  Future<void> removeMonthlyBudget() async {
+    await _isar.writeTxn(
+        () => _isar.budgetModels.filter().categoryIdIsNull().deleteAll());
   }
 
   /// Process rollovers for a new period
@@ -159,7 +166,7 @@ class BudgetService {
     await _isar.writeTxn(() async {
       final transaction = await _isar.transactionModels.get(transactionId);
       if (transaction != null) {
-        transaction.hasSplits = true;
+        transaction.hasSplits = splits.isNotEmpty;
         await _isar.transactionModels.put(transaction);
 
         // Delete old splits if any

@@ -1,3 +1,7 @@
+import '../../../core/parse_amount.dart';
+import '../../widgets/merchant_category.dart';
+import '../../widgets/choice_field.dart';
+import '../../../localization/generated/app_localizations.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +29,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
   bool _isSaving = false;
   ExtractionResult? _result;
   File? _image;
+  String? _category;
 
   @override
   void dispose() {
@@ -34,34 +39,37 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     final XFile? photo = await _picker.pickImage(source: source);
-    if (photo == null) return;
+    if (photo == null || !mounted) return;
 
     setState(() {
       _image = File(photo.path);
       _isProcessing = true;
       _result = null;
+      _category = null;
     });
 
     try {
       final inputImage = InputImage.fromFilePath(photo.path);
       final recognizedText = await _textRecognizer.processImage(inputImage);
 
+      if (!mounted) return;
       final extractionService = ref.read(receiptExtractionServiceProvider);
       final result = await extractionService
           .extractReceiptFromOCRText(recognizedText.text);
 
+      if (!mounted) return;
       setState(() {
         _result = result;
         _isProcessing = false;
       });
     } catch (e) {
-      debugPrint('Image pick fail: $e');
+      if (!mounted) return;
       setState(() {
         _isProcessing = false;
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fixed-safe: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.tryAgain)),
         );
       }
     }
@@ -71,7 +79,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan Receipt'),
+        title: Text(AppLocalizations.of(context)!.scanReceipt),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -101,16 +109,22 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                     size: 64, color: Colors.grey),
               ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
               children: [
                 FilledButton.icon(
-                  onPressed: () => _pickImage(ImageSource.camera),
+                  onPressed: _isProcessing || _isSaving
+                      ? null
+                      : () => _pickImage(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt),
                   label: const Text('Camera'),
                 ),
                 FilledButton.icon(
-                  onPressed: () => _pickImage(ImageSource.gallery),
+                  onPressed: _isProcessing || _isSaving
+                      ? null
+                      : () => _pickImage(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library),
                   label: const Text('Gallery'),
                 ),
@@ -134,8 +148,13 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
   }
 
   Widget _buildResultCard(BuildContext context) {
-    final appCurrency = ref.watch(appStateProvider).currencyCode;
-    final format = NumberFormat.currency(name: appCurrency);
+    final preferred = ref.watch(appStateProvider).currencyCode;
+    final appCurrency = _result!.currency ?? preferred;
+    final l = AppLocalizations.of(context)!;
+    final book = MerchantCategories(ref);
+    final suggestion = book.suggest(_result!.merchantName);
+    final name = _category ?? suggestion ?? l.other;
+    final currencies = {appCurrency, ...currencyNames.keys};
 
     return Card(
       child: Padding(
@@ -146,14 +165,53 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
             Text('Detected Information',
                 style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
-            _buildResultRow('Merchant', _result!.merchantName),
+            TextFormField(
+                initialValue: _result!.merchantName,
+                decoration: InputDecoration(labelText: l.merchantLabel),
+                onChanged: (v) =>
+                    setState(() => _result!.merchantName = v.trim())),
+            const SizedBox(height: 12),
             _buildResultRow('Date', DateFormat.yMMMd().format(_result!.date)),
-            _buildResultRow('Total', format.format(_result!.totalAmount)),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: TextFormField(
+                      initialValue: _result!.totalAmount > 0
+                          ? _result!.totalAmount.toStringAsFixed(2)
+                          : '',
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                          labelText: l.amount,
+                          errorText: _result!.totalAmount <= 0
+                              ? l.invalidAmount
+                              : null),
+                      onChanged: (v) => setState(
+                          () => _result!.totalAmount = parseAmount(v) ?? 0))),
+              const SizedBox(width: 8),
+              SizedBox(
+                  width: 104,
+                  child: ChoiceField(
+                      label: l.selectCurrency,
+                      compact: true,
+                      value: appCurrency,
+                      options: {for (final code in currencies) code: code},
+                      description: currencyDescription,
+                      onChanged: (v) => setState(() => _result!.currency = v)))
+            ]),
+            const SizedBox(height: 12),
+            CategoryField(
+                current: name,
+                choices: book.choices(l.other, current: name),
+                suggested: _category == null && suggestion != null,
+                onChanged: (v) => setState(() => _category = v)),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _isSaving
+                onPressed: _isSaving ||
+                        _result!.merchantName.isEmpty ||
+                        _result!.totalAmount <= 0
                     ? null
                     : () async {
                         setState(() => _isSaving = true);
@@ -162,16 +220,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                           final categorizationService =
                               ref.read(categorizationServiceProvider);
 
-                          // Use default if classification fails
-                          int? categoryId;
-                          try {
-                            categoryId = await categorizationService
-                                .categorizeMerchant(_result!.merchantName);
-                          } catch (e) {
-                            debugPrint('Categorization warning: $e');
-                            // Proceed without category or default
-                          }
-
+                          final categoryId = book.ids[name];
                           final newTransaction = TransactionModel()
                             ..merchantName = _result!.merchantName
                             ..rawMerchantName = _result!.rawMerchantName
@@ -187,6 +236,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                             ..kind = TransactionKind.expense
                             ..extractionConfidence = _result!.overallConfidence
                             ..hasLineItems = _result!.hasLineItems
+                            ..category = name
                             ..categoryId = categoryId;
 
                           // Save transaction and its line items in a single transaction
@@ -194,6 +244,10 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                             final savedId = await isar.transactionModels
                                 .put(newTransaction);
 
+                            if (_category != null && categoryId != null) {
+                              await categorizationService.rememberCategory(
+                                  newTransaction.merchantName, categoryId);
+                            }
                             // Save line items if present
                             if (_result!.hasLineItems) {
                               // Batch put line items for efficiency?
@@ -227,7 +281,8 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Fixed-safe: ${e.toString()}'),
+                                content: Text(
+                                    AppLocalizations.of(context)!.entryFailed),
                                 duration: const Duration(seconds: 5),
                               ),
                             );
@@ -261,7 +316,7 @@ class _ReceiptScanScreenState extends ConsumerState<ReceiptScanScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(value),
+          Flexible(child: Text(value, textAlign: TextAlign.end)),
         ],
       ),
     );

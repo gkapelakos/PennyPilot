@@ -1,16 +1,19 @@
+import '../../widgets/merchant_category.dart';
+import '../../widgets/choice_field.dart';
+import '../../../core/parse_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:pennypilot/src/data/models/transaction_model.dart';
-import 'package:pennypilot/src/presentation/providers/data_providers.dart';
-import 'package:pennypilot/src/presentation/providers/database_provider.dart';
-import 'package:pennypilot/src/presentation/providers/app_state_provider.dart';
-import 'package:pennypilot/src/localization/generated/app_localizations.dart';
-
-import 'package:pennypilot/src/presentation/providers/currency_provider.dart';
+import '../../../data/models/transaction_model.dart';
+import '../../../localization/generated/app_localizations.dart';
+import '../../providers/app_state_provider.dart';
+import '../../providers/currency_provider.dart';
+import '../../providers/data_providers.dart';
 
 class AddTransactionSheet extends ConsumerStatefulWidget {
-  const AddTransactionSheet({super.key});
+  final DateTime? initialDate;
+  final String? currency;
+  const AddTransactionSheet({super.key, this.initialDate, this.currency});
 
   @override
   ConsumerState<AddTransactionSheet> createState() =>
@@ -18,461 +21,272 @@ class AddTransactionSheet extends ConsumerStatefulWidget {
 }
 
 class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
-  final _formKey = GlobalKey<FormState>();
-  TransactionKind _kind = TransactionKind.expense;
-  late DateTime _selectedDate;
-  final _amountController = TextEditingController();
-  final _merchantController = TextEditingController();
-  String? _category;
-  bool _isRecurring = false;
-  bool _isLoading = false;
-
-  final List<String> _expenseCategories = [
-    'Food & Dining',
-    'Shopping',
-    'Transportation',
-    'Utilities',
-    'Entertainment',
-    'Healthcare',
-    'Housing',
-    'Travel',
-    'Other',
-  ];
-
-  final List<String> _incomeCategories = [
-    'Salary',
-    'Freelance',
-    'Investments',
-    'Refunds',
-    'Gifts',
-    'Other',
-  ];
-  String? _selectedCurrency;
-  double? _convertedAmount;
+  final form = GlobalKey<FormState>();
+  final amount = TextEditingController();
+  final merchant = TextEditingController();
+  final notes = TextEditingController();
+  late DateTime date = widget.initialDate ?? DateTime.now();
+  late String currency =
+      widget.currency ?? ref.read(appStateProvider).currencyCode;
+  bool income = false,
+      recurring = false,
+      busy = false,
+      convert = false,
+      failed = false;
+  String? category;
 
   @override
-  void initState() {
-    super.initState();
-    _selectedDate = DateTime.now();
-    // Initialize with default currency, will be updated in build/didChangeDependencies if needed
+  void dispose() {
+    amount.dispose();
+    merchant.dispose();
+    notes.dispose();
+    super.dispose();
   }
 
-// ...
-
-  Future<void> _saveTransaction() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    // Check if currency conversion is needed and rates are available
-    if (_convertedAmount == null &&
-        _selectedCurrency != ref.read(appStateProvider).currencyCode) {
-      // Fallback if conversion didn't happen for some reason, though UI should handle it
-    }
-
-    setState(() => _isLoading = true);
-
+  Future<void> save(
+      Map<String, int> categories, String name, double? rate) async {
+    if (busy || !form.currentState!.validate()) return;
+    final value = parseAmount(amount.text)!;
+    final preferred = ref.read(appStateProvider).currencyCode;
+    final converting = convert && rate != null;
+    final l = AppLocalizations.of(context)!;
+    final entry = TransactionModel()
+      ..kind = income ? TransactionKind.income : TransactionKind.expense
+      ..origin = TransactionOrigin.manual
+      ..merchantName = merchant.text.trim()
+      ..rawMerchantName = merchant.text.trim()
+      ..amount = converting ? value * rate : value
+      ..currency = converting ? preferred : currency
+      ..date = date
+      ..category = name
+      ..categoryId = categories[name]
+      ..notes = notes.text.trim().isEmpty ? null : notes.text.trim()
+      ..isRecurring = recurring
+      ..userVerified = true
+      ..extractionConfidence = ConfidenceLevel.high
+      ..createdAt = DateTime.now()
+      ..updatedAt = DateTime.now();
+    setState(() {
+      busy = true;
+      failed = false;
+    });
     try {
-      final isar = ref.read(isarProvider);
-
-      final preferredCurrency = ref.read(appStateProvider).currencyCode;
-
-      final enteredAmount = double.parse(
-          _amountController.text.replaceAll(RegExp(r'[^0-9.]'), ''));
-      final finalAmount =
-          (_selectedCurrency != preferredCurrency && _convertedAmount != null)
-              ? _convertedAmount!
-              : enteredAmount;
-
-      final transaction = TransactionModel()
-        ..kind = _kind
-        ..origin = TransactionOrigin.manual
-        ..merchantName = _merchantController.text.trim()
-        ..rawMerchantName = _merchantController.text.trim()
-        ..amount = finalAmount
-        ..date = _selectedDate
-        ..category = _category ?? 'Other'
-        ..isRecurring = _isRecurring
-        ..hasLineItems = false
-        ..userVerified = true
-        ..extractionConfidence = ConfidenceLevel.high
-        ..currency =
-            preferredCurrency // Always save in preferred currency for aggregation consistency
-        ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now();
-
-      // Store original currency details if different?
-      // TransactionModel currently doesn't have originalCurrency/Amount fields exposed widely,
-      // but keeping it simple as requested: "converting it into the default selected currency"
-
-      await isar.writeTxn(() async {
-        await isar.transactionModels.put(transaction);
+      final db = ref.read(isarProvider);
+      final service = ref.read(categorizationServiceProvider);
+      await db.writeTxn(() async {
+        await db.transactionModels.put(entry);
+        if (!income && category != null && entry.categoryId != null) {
+          await service.rememberCategory(entry.merchantName, entry.categoryId!);
+        }
       });
-
-      if (!mounted) return;
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context)!.transactionRecorded)),
-      );
-    } catch (e) {
-      debugPrint('Action fail: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Fixed-safe: ${e.toString()}')),
-      );
-    } finally {
+    } catch (_) {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          busy = false;
+          failed = true;
+        });
       }
-    }
-  }
-
-  void _updateConversion(Map<String, dynamic> rates, String defaultCurrency) {
-    if (_amountController.text.isEmpty) {
-      setState(() => _convertedAmount = 0.0);
       return;
     }
-
-    final amount = double.tryParse(
-        _amountController.text.replaceAll(RegExp(r'[^0-9.]'), ''));
-    if (amount == null) return;
-
-    if (_selectedCurrency == defaultCurrency) {
-      setState(() => _convertedAmount = amount);
-      return;
-    }
-
-    // Conversion Logic
-    // Rates are typically relative to a base (e.g. USD or EUR)
-    // If rates provided by provider are: {"USD": 1.0, "EUR": 0.92, ...} with USD base
-    // To convert FROM _selectedCurrency TO defaultCurrency:
-    // Amount / Rate(_selectedCurrency) * Rate(defaultCurrency)
-
-    final fromRate = rates[_selectedCurrency]?.toDouble();
-    final toRate = rates[defaultCurrency]?.toDouble();
-
-    if (fromRate != null && toRate != null) {
-      setState(() {
-        _convertedAmount = amount / fromRate * toRate;
-      });
-    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.transactionRecorded)));
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isIncome = _kind == TransactionKind.income;
-    final categories = isIncome ? _incomeCategories : _expenseCategories;
-    final l10n = AppLocalizations.of(context)!;
-    final defaultCurrency = ref.watch(appStateProvider).currencyCode;
-
-    // Initialize selected currency if null
-    _selectedCurrency ??= defaultCurrency;
-
-    final exchangeRatesAsync = ref.watch(exchangeRatesProvider);
-
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Handle bar
-          Center(
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 12),
-              width: 32,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurfaceVariant.withAlpha(102),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-
-          exchangeRatesAsync.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (err, stack) =>
-                const SizedBox.shrink(), // Fail silently or show error
-            data: (rates) {
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
+    final preferred = ref.watch(appStateProvider).currencyCode;
+    final book = MerchantCategories(ref);
+    final suggestion = income ? null : book.suggest(merchant.text);
+    final current = category ?? suggestion ?? l.other;
+    final rates = ref.watch(exchangeRatesProvider).valueOrNull ?? {};
+    final codes = {
+      preferred,
+      for (final c in popularCurrencies) c.code,
+      currency,
+      ...rates.keys
+    };
+    final from = rates[currency], to = rates[preferred];
+    final rate =
+        preferred != currency && from is num && to is num && from > 0 && to > 0
+            ? to / from
+            : null;
+    final value = parseAmount(amount.text);
+    return SafeArea(
+        child: Padding(
+            padding: EdgeInsets.fromLTRB(
+                20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 12),
+            child: Form(
+                key: form,
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        l10n.newEntry,
-                        style: theme.textTheme.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Type Selection
-                      SegmentedButton<TransactionKind>(
-                        segments: [
-                          ButtonSegment(
-                            value: TransactionKind.expense,
-                            label: Text(l10n.expense),
-                            icon: const Icon(Icons.arrow_upward, size: 16),
-                          ),
-                          ButtonSegment(
-                            value: TransactionKind.income,
-                            label: Text(l10n.incomeLabel),
-                            icon: const Icon(Icons.arrow_downward, size: 16),
-                          ),
-                        ],
-                        selected: {_kind},
-                        onSelectionChanged:
-                            (Set<TransactionKind> newSelection) {
-                          setState(() {
-                            _kind = newSelection.first;
-                            _category = null;
-                          });
-                        },
-                        style: ButtonStyle(
-                          visualDensity: VisualDensity.compact,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Amount Row with Currency Dropdown
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: TextFormField(
-                              controller: _amountController,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                      decimal: true),
-                              style: theme.textTheme.headlineMedium?.copyWith(
-                                color: isIncome
-                                    ? Colors.green
-                                    : theme.colorScheme.onSurface,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              decoration: InputDecoration(
-                                labelText: 'Amount',
-                                prefixIcon: Icon(Icons.attach_money, size: 20),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (_) =>
-                                  _updateConversion(rates, defaultCurrency),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return l10n.pleaseEnterAmount;
-                                }
-                                if (double.tryParse(value.replaceAll(
-                                        RegExp(r'[^0-9.]'), '')) ==
-                                    null) {
-                                  return l10n.invalidAmount;
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 1,
-                            child: DropdownButtonFormField<String>(
-                              initialValue: _selectedCurrency,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: 'Currency',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 16),
-                              ),
-                              items: rates.keys
-                                  .map((code) => DropdownMenuItem(
-                                        value: code,
-                                        child: Text(code,
-                                            style:
-                                                const TextStyle(fontSize: 14)),
-                                      ))
-                                  .toList(),
-                              onChanged: (val) {
-                                setState(() {
-                                  _selectedCurrency = val;
-                                });
-                                _updateConversion(rates, defaultCurrency);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Conversion Preview
-                      if (_selectedCurrency != defaultCurrency &&
-                          _convertedAmount != null &&
-                          _convertedAmount! > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8, left: 4),
-                          child: Text(
-                            '≈ ${NumberFormat.simpleCurrency(name: defaultCurrency).format(_convertedAmount)}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.tertiary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-
-                      const SizedBox(height: 24),
-
-                      // Merchant/Source Field
-                      TextFormField(
-                        controller: _merchantController,
-                        decoration: InputDecoration(
-                          labelText:
-                              isIncome ? l10n.source : l10n.merchantLabel,
-                          prefixIcon: Icon(isIncome ? Icons.work : Icons.store),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          filled: true,
-                          fillColor: theme.colorScheme.surfaceContainerHighest
-                              .withAlpha(77),
-                        ),
-                        textCapitalization: TextCapitalization.sentences,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return isIncome
-                                ? l10n.pleaseEnterSource
-                                : l10n.pleaseEnterMerchant;
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Category Dropdown
-                      DropdownButtonFormField<String>(
-                        initialValue: _category,
-                        decoration: InputDecoration(
-                          labelText: l10n.category,
-                          prefixIcon: const Icon(Icons.category),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          filled: true,
-                          fillColor: theme.colorScheme.surfaceContainerHighest
-                              .withAlpha(77),
-                        ),
-                        items: categories
-                            .map((c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(c),
-                                ))
-                            .toList(),
-                        onChanged: (value) => setState(() => _category = value),
-                        validator: (value) =>
-                            value == null ? l10n.pleaseSelectCategory : null,
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Date Picker
-                      InkWell(
-                        onTap: () => _selectDate(context),
-                        borderRadius: BorderRadius.circular(12),
-                        child: InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: l10n.date,
-                            prefixIcon: const Icon(Icons.calendar_today),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            filled: true,
-                            fillColor: theme.colorScheme.surfaceContainerHighest
-                                .withAlpha(77),
-                          ),
-                          child: Text(
-                            DateFormat.yMMMd().format(_selectedDate),
-                            style: theme.textTheme.bodyLarge,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Recurring Switch
-                      SwitchListTile(
-                        title: Text(l10n.recurring),
-                        subtitle: Text(
-                          isIncome
-                              ? l10n.recurringIncomeDescription
-                              : l10n.recurringExpenseDescription,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        value: _isRecurring,
-                        onChanged: (value) =>
-                            setState(() => _isRecurring = value),
-                        secondary: Icon(
-                          Icons.update,
-                          color: _isRecurring
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-
-                      const SizedBox(height: 32),
-
-                      // Save Button
+                      Flexible(
+                          child: SingleChildScrollView(
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SegmentedButton<bool>(
+                                        showSelectedIcon: false,
+                                        segments: [
+                                          ButtonSegment(
+                                              value: false,
+                                              label: Text(l.expense),
+                                              icon: const Icon(
+                                                  Icons.north_east_rounded,
+                                                  size: 17)),
+                                          ButtonSegment(
+                                              value: true,
+                                              label: Text(l.income),
+                                              icon: const Icon(
+                                                  Icons.south_west_rounded,
+                                                  size: 17)),
+                                        ],
+                                        selected: {income},
+                                        onSelectionChanged: (v) => setState(() {
+                                              income = v.single;
+                                              category = null;
+                                            })),
+                                    const SizedBox(height: 20),
+                                    Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                              child: TextFormField(
+                                                  controller: amount,
+                                                  autofocus: true,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  keyboardType:
+                                                      const TextInputType
+                                                          .numberWithOptions(
+                                                          decimal: true),
+                                                  style: theme
+                                                      .textTheme.headlineSmall,
+                                                  decoration: InputDecoration(
+                                                      labelText: l.amount,
+                                                      hintText: '0.00'),
+                                                  onChanged: (_) =>
+                                                      setState(() {}),
+                                                  validator: (s) =>
+                                                      parseAmount(s ?? '') ==
+                                                              null
+                                                          ? l.invalidAmount
+                                                          : null)),
+                                          const SizedBox(width: 10),
+                                          SizedBox(
+                                              width: 104,
+                                              child: ChoiceField<String>(
+                                                  label: l.selectCurrency,
+                                                  compact: true,
+                                                  value: currency,
+                                                  options: {
+                                                    for (final code in codes)
+                                                      code: code
+                                                  },
+                                                  description:
+                                                      currencyDescription,
+                                                  onChanged: (v) =>
+                                                      setState(() {
+                                                        currency = v;
+                                                        convert = false;
+                                                      }))),
+                                        ]),
+                                    if (currency != preferred)
+                                      if (rate != null && value != null)
+                                        SwitchListTile(
+                                            contentPadding: EdgeInsets.zero,
+                                            title: Text(
+                                                '≈ ${NumberFormat.simpleCurrency(name: preferred, locale: l.localeName).format(value * rate)}'),
+                                            subtitle: Text(convert
+                                                ? l.primaryCurrency
+                                                : l.keepCurrency),
+                                            value: convert,
+                                            onChanged: (v) =>
+                                                setState(() => convert = v))
+                                      else
+                                        Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 8),
+                                            child: Text(l.keepCurrency)),
+                                    const SizedBox(height: 16),
+                                    TextFormField(
+                                        controller: merchant,
+                                        onChanged: (_) => setState(() {}),
+                                        decoration: InputDecoration(
+                                            labelText: income
+                                                ? l.source
+                                                : l.merchantLabel,
+                                            prefixIcon: const Icon(
+                                                Icons.storefront_outlined)),
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        validator: (s) =>
+                                            s == null || s.trim().isEmpty
+                                                ? (income
+                                                    ? l.pleaseEnterSource
+                                                    : l.pleaseEnterMerchant)
+                                                : null),
+                                    const SizedBox(height: 16),
+                                    CategoryField(
+                                        current: current,
+                                        choices: book.choices(l.other,
+                                            income: income, current: current),
+                                        suggested: category == null &&
+                                            suggestion != null,
+                                        onChanged: (value) =>
+                                            setState(() => category = value)),
+                                    ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(
+                                            Icons.calendar_today_outlined),
+                                        title: Text(
+                                            MaterialLocalizations.of(context)
+                                                .formatMediumDate(date)),
+                                        trailing: const Icon(
+                                            Icons.expand_more_rounded),
+                                        onTap: () async {
+                                          final day = await showDatePicker(
+                                              context: context,
+                                              initialDate: date,
+                                              firstDate: DateTime(2000),
+                                              lastDate: DateTime(2100, 12, 31));
+                                          if (mounted && day != null) {
+                                            setState(() => date = day);
+                                          }
+                                        }),
+                                    ExpansionTile(
+                                        tilePadding: EdgeInsets.zero,
+                                        title: Text(l.moreOptions),
+                                        children: [
+                                          TextFormField(
+                                              controller: notes,
+                                              decoration: InputDecoration(
+                                                  labelText: l.notesOptional)),
+                                          SwitchListTile(
+                                              contentPadding: EdgeInsets.zero,
+                                              title: Text(l.recurring),
+                                              value: recurring,
+                                              onChanged: (v) => setState(
+                                                  () => recurring = v)),
+                                        ]),
+                                  ]))),
+                      if (failed)
+                        Text(l.entryFailed,
+                            style: TextStyle(color: theme.colorScheme.error)),
                       FilledButton(
-                        onPressed: _isLoading ? null : _saveTransaction,
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(l10n.saveTransaction),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (picked != null && picked != _selectedDate) {
-      setState(() {
-        _selectedDate = picked;
-      });
-    }
+                          onPressed:
+                              busy ? null : () => save(book.ids, current, rate),
+                          child: Text(l.saveTransaction)),
+                    ]))));
   }
 }

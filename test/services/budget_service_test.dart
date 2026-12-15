@@ -34,6 +34,19 @@ void main() {
   });
 
   group('BudgetService Tests', () {
+    test(
+        'Update and remove the monthly limit without deleting category budgets',
+        () async {
+      await service.setBudget(limitAmount: 80, categoryId: 4);
+      await service.setBudget(limitAmount: 500, currency: 'EUR');
+      await service.setBudget(limitAmount: 600, currency: 'GBP');
+      final budget = await service.getBudget(null);
+      expect(budget!.limitAmount, 600);
+      expect(budget.currency, 'GBP');
+      await service.removeMonthlyBudget();
+      expect(await service.getBudget(null), isNull);
+      expect((await service.getBudget(4))!.limitAmount, 80);
+    });
     test('Set and get total budget', () async {
       await service.setBudget(limitAmount: 1000);
       final budget = await service.getBudget(null);

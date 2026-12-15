@@ -1,3 +1,5 @@
+import 'package:isar_community/isar.dart';
+import '../data/models/transaction_model.dart';
 import 'dart:io';
 import 'package:pennypilot/src/data/database/app_database.dart';
 import 'package:logging/logging.dart';
@@ -9,35 +11,60 @@ class BackupService {
   final AppDatabase _db;
   final _logger = Logger('BackupService');
 
-  BackupService(this._db);
+  final Isar _isar;
+  BackupService(this._db, this._isar);
+
+  Future<String> transactionCsv() async {
+    final transactions = await _db.select(_db.transactions).get();
+
+    final List<List<dynamic>> rows = [
+      [
+        'Date',
+        'Merchant',
+        'Amount',
+        'Currency',
+        'Category ID',
+        'Is Subscription',
+        'Type',
+        'Source',
+      ]
+    ];
+
+    for (final t in transactions) {
+      rows.add([
+        t.date.toIso8601String(),
+        _csvText(t.merchantName),
+        t.amount,
+        t.currency,
+        t.categoryId ?? '',
+        t.isSubscription ? 'Yes' : 'No',
+        t.kind == 0 ? 'Income' : 'Expense',
+        'Scan',
+      ]);
+    }
+
+    for (final t
+        in await _isar.transactionModels.where().sortByDateDesc().findAll()) {
+      rows.add([
+        t.date.toIso8601String(),
+        _csvText(t.merchantName),
+        t.amount,
+        t.currency,
+        t.categoryId ?? '',
+        t.isSubscription ? 'Yes' : 'No',
+        t.kind == TransactionKind.income ? 'Income' : 'Expense',
+        t.origin.name
+      ]);
+    }
+    return const ListToCsvConverter().convert(rows);
+  }
+
+  String _csvText(String value) =>
+      RegExp(r'^\s*[=+@-]').hasMatch(value) ? "'$value" : value;
 
   Future<void> exportToCsv() async {
     try {
-      final transactions = await _db.select(_db.transactions).get();
-
-      final List<List<dynamic>> rows = [
-        [
-          'Date',
-          'Merchant',
-          'Amount',
-          'Currency',
-          'Category ID',
-          'Is Subscription',
-        ]
-      ];
-
-      for (final t in transactions) {
-        rows.add([
-          t.date.toIso8601String(),
-          t.merchantName,
-          t.amount,
-          t.currency,
-          t.categoryId ?? '',
-          t.isSubscription ? 'Yes' : 'No',
-        ]);
-      }
-
-      final csvData = const ListToCsvConverter().convert(rows);
+      final csvData = await transactionCsv();
       final tempDir = await getTemporaryDirectory();
       final csvFile = File('${tempDir.path}/pennypilot_transactions.csv');
       await csvFile.writeAsString(csvData);
@@ -55,15 +82,19 @@ class BackupService {
     try {
       _logger.warning('EXECUTING NUCLEAR WIPE');
 
-      // Drift doesn't have a simple clearAll, so we delete from each table
       await _db.transaction(() async {
+        await _db.delete(_db.splits).go();
+        await _db.delete(_db.receipts).go();
         await _db.delete(_db.transactions).go();
         await _db.delete(_db.subscriptions).go();
-        await _db.delete(_db.categories).go();
         await _db.delete(_db.mappings).go();
         await _db.delete(_db.budgets).go();
-        await _db.delete(_db.splits).go();
+        await _db.delete(_db.categories).go();
       });
+      await _isar.writeTxn(() => _isar.clear());
+      final exported = File(
+          '${(await getTemporaryDirectory()).path}/pennypilot_transactions.csv');
+      if (await exported.exists()) await exported.delete();
 
       _logger.info('Nuclear wipe complete');
     } catch (e) {

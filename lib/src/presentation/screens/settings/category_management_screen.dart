@@ -1,3 +1,4 @@
+import '../../widgets/choice_field.dart';
 import 'package:isar_community/isar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -244,30 +245,11 @@ class _CategoryManagementScreenState
                 ),
                 const SizedBox(height: 16),
                 categoriesAsync.when(
-                  data: (categories) => DropdownButtonFormField<int>(
-                    decoration: const InputDecoration(
-                      labelText: 'Category',
-                    ),
-                    initialValue: selectedCategoryId,
-                    items: categories.map((cat) {
-                      return DropdownMenuItem(
-                        value: cat.id,
-                        child: Row(
-                          children: [
-                            Text(cat.icon,
-                                style: const TextStyle(fontSize: 20)),
-                            const SizedBox(width: 8),
-                            Text(cat.name),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedCategoryId = value;
-                      });
-                    },
-                  ),
+                  data: (categories) => ChoiceField<int>(
+                      label: 'Category',
+                      value: selectedCategoryId,
+                      options: {for (final c in categories) c.id: c.name},
+                      onChanged: (v) => setState(() => selectedCategoryId = v)),
                   loading: () => const CircularProgressIndicator(),
                   error: (_, __) => const Text('Error loading categories'),
                 ),

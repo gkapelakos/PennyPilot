@@ -6,6 +6,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+env:
+  OUTLOOK_CLIENT_ID: ${{ vars.OUTLOOK_CLIENT_ID }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,12 +25,14 @@ jobs:
         channel: stable
         cache: true
 
-    - name: Create Secrets
+    - name: Outlook unavailable without OUTLOOK_CLIENT_ID
+      if: env.OUTLOOK_CLIENT_ID == ''
+      run: echo "::notice::Set the OUTLOOK_CLIENT_ID repository variable to enable Outlook in this build."
+
+    - name: Configure Google Services
       env:
-        SECRETS_DART: ${{ secrets.SECRETS_DART }}
         GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       run: |
-        echo "$SECRETS_DART" > lib/src/config/secrets.dart
         echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
     - name: Build
@@ -35,6 +40,7 @@ jobs:
         flutter clean
         flutter pub get
         flutter build apk --release \
+          --dart-define="OUTLOOK_CLIENT_ID=$OUTLOOK_CLIENT_ID" \
           --target-platform android-arm64 \
           --split-per-abi \
           --obfuscate \

@@ -142,3 +142,10 @@ final recentTransactionsProvider =
       .sortByDateDesc()
       .watch(fireImmediately: true);
 });
+
+final merchantRulesProvider =
+    StreamProvider.autoDispose<List<MerchantCategoryMappingModel>>(
+        (ref) async* {
+  final db = ref.watch(isarProvider);
+  yield* db.merchantCategoryMappingModels.where().watch(fireImmediately: true);
+});

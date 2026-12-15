@@ -28,6 +28,7 @@ extensions.configure<ApplicationExtension>("android") {
 
     defaultConfig {
         applicationId = "com.example.pennypilot"
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.example.pennypilot"
         minSdk = 24
         targetSdk = 35
         versionCode = flutter.versionCode
@@ -93,4 +94,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Drift's sqlite3 2.x bindings open libsqlite3.so when loading the ledger.
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("eu.simonbinder:sqlite3-native-library:3.52.0")
 }

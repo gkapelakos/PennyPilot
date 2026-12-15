@@ -50,7 +50,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         debugPrint('Export failed: $e');
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Fixed-safe: $e')),
+                          const SnackBar(
+                              content:
+                                  Text('Could not export your transactions.')),
                         );
                       } finally {
                         if (mounted) {

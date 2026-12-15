@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/presentation/providers/data_providers.dart';
 import 'package:pennypilot/src/presentation/providers/database_provider.dart';
-import 'package:pennypilot/src/presentation/providers/email_provider.dart';
+import 'package:pennypilot/src/presentation/widgets/status_dialogs.dart';
 import 'package:pennypilot/src/data/models/email_sender_preference_model.dart';
-import 'package:pennypilot/src/data/models/transaction_model.dart';
+
 import 'package:pennypilot/src/presentation/widgets/empty_state.dart';
 import 'package:pennypilot/src/presentation/screens/auth/connect_email_screen.dart';
 import 'package:intl/intl.dart';
@@ -185,7 +185,7 @@ class _EmailScannerControlsScreenState
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showDryRunDialog(context),
+        onPressed: () => runMailScan(context, ref, preview: true),
         icon: const Icon(Icons.preview),
         label: const Text('Dry Run'),
       ),
@@ -324,7 +324,10 @@ class _EmailScannerControlsScreenState
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => _rescanSender(sender),
+                        onPressed: sender.scanEnabled
+                            ? () => runMailScan(context, ref,
+                                sender: sender.senderEmail)
+                            : null,
                         icon: const Icon(Icons.refresh),
                         label: const Text('Rescan'),
                       ),
@@ -421,32 +424,6 @@ class _EmailScannerControlsScreenState
     }
   }
 
-  void _rescanSender(EmailSenderPreferenceModel sender) async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Rescanning ${sender.senderDomain}...'),
-      ),
-    );
-
-    try {
-      await ref.read(emailServiceProvider).scanEmails();
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Scan complete')),
-      );
-    } catch (e) {
-      debugPrint('Rescan fail: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Fixed-safe: $e'),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
-    }
-  }
-
   void _editSenderNotes(
       BuildContext context, EmailSenderPreferenceModel sender) {
     final controller = TextEditingController(text: sender.userNotes);
@@ -496,7 +473,9 @@ class _EmailScannerControlsScreenState
                         debugPrint('Save notes fail: $e');
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Fixed-safe: $e')),
+                            const SnackBar(
+                                content: Text(
+                                    'Could not save your changes. Please try again.')),
                           );
                         }
                       } finally {
@@ -516,140 +495,6 @@ class _EmailScannerControlsScreenState
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showDryRunDialog(BuildContext context) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.preview, size: 32),
-        title: const Text('Dry Run Preview'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'This will preview what would be scanned from your emails '
-              'without actually importing anything.',
-            ),
-            const SizedBox(height: 16),
-            const CircularProgressIndicator(),
-          ],
-        ),
-      ),
-    );
-
-    try {
-      final emailService = ref.read(emailServiceProvider);
-      final previewResults = await emailService.previewScan(limit: 5);
-
-      if (!context.mounted) return;
-      Navigator.pop(context); // Close loading dialog
-
-      if (previewResults.isEmpty) {
-        if (!context.mounted) return;
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            icon: const Icon(Icons.info_outline, size: 32),
-            title: const Text('No Results'),
-            content: const Text('No new receipt emails found to preview.'),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-        );
-      } else {
-        _showPreviewResults(context, previewResults);
-      }
-    } catch (e) {
-      if (!context.mounted) return;
-      Navigator.pop(context); // Close loading dialog
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Preview failed: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
-  }
-
-  void _showPreviewResults(
-      BuildContext context, List<TransactionModel> results) {
-    final theme = Theme.of(context);
-    final dateFormat = DateFormat('MMM d, y');
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Preview Results'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Found ${results.length} potential transactions',
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: results.length,
-                  itemBuilder: (context, index) {
-                    final tx = results[index];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          child: Text(tx.merchantName[0].toUpperCase()),
-                        ),
-                        title: Text(tx.merchantName),
-                        subtitle: Text(dateFormat.format(tx.date)),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              '\$${tx.amount.toStringAsFixed(2)}',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              tx.extractionConfidence.name,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: tx.extractionConfidence ==
-                                        ConfidenceLevel.high
-                                    ? Colors.green
-                                    : tx.extractionConfidence ==
-                                            ConfidenceLevel.medium
-                                        ? Colors.orange
-                                        : Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
       ),
     );
   }

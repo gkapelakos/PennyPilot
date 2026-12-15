@@ -5,13 +5,21 @@ import '../../../localization/generated/app_localizations.dart';
 import '../../providers/ledger_provider.dart';
 import '../../widgets/transaction_card.dart';
 import '../../widgets/spending_summary_card.dart';
+import 'add_transaction_sheet.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   final DateTimeRange? range;
   final String? category;
+  final bool? income;
+  final String? merchant;
   final String? currency;
   const TransactionsScreen(
-      {super.key, this.range, this.category, this.currency});
+      {super.key,
+      this.range,
+      this.category,
+      this.currency,
+      this.income,
+      this.merchant});
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -21,7 +29,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   late DateTimeRange? range = widget.range;
   late String? category = widget.category;
   late String? currency = widget.currency;
-  late bool? income = widget.category == null ? null : false;
+  late bool? income = widget.category == null ? widget.income : false;
+  late String? merchant = widget.merchant;
   OrderBy order = OrderBy.date;
   final search = TextEditingController();
   bool searching = false;
@@ -36,6 +45,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         search.clear();
         searching = false;
         category = null;
+        merchant = null;
         currency = null;
         range = null;
         income = null;
@@ -64,7 +74,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       OrderBy.amount: l.amount,
       OrderBy.merchant: l.merchant
     };
-    final dirty = dates != null ||
+    final dirty = merchant != null ||
+        dates != null ||
         category != null ||
         currency != null ||
         income != null ||
@@ -81,7 +92,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     border: InputBorder.none,
                     filled: false),
                 onChanged: (_) => setState(() {}))
-            : Text(l.transactions),
+            : Text(l.activityLabel),
         actions: [
           IconButton(
               tooltip: searching ? l.closeSearch : l.search,
@@ -90,6 +101,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     searching = !searching;
                     search.clear();
                   })),
+          if (!searching)
+            IconButton(
+                tooltip: l.addEntry,
+                icon: const Icon(Icons.add_rounded),
+                onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    useRootNavigator: true,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) => AddTransactionSheet(currency: currency))),
           PopupMenuButton<OrderBy>(
               tooltip: l.filterAndSort,
               icon: const Icon(Icons.sort),
@@ -116,7 +137,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               const AddEntryButton()
             ]));
           }
-          final results = selectEntries(entries,
+          final results = selectEntries(
+              merchant == null
+                  ? entries
+                  : entries.where((e) => e.merchant == merchant),
               query: search.text,
               income: income,
               range: dates,
@@ -141,6 +165,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                     onPressed: clear,
                                     icon: const Icon(
                                         Icons.filter_alt_off_outlined)),
+                              if (merchant != null)
+                                InputChip(
+                                    label: Text(merchant!),
+                                    onDeleted: () =>
+                                        setState(() => merchant = null)),
                               if (category != null)
                                 InputChip(
                                     label: Text(category!.isEmpty
@@ -202,7 +231,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                 onPressed: clear, child: Text(l.clearFilters))
                           ]))),
                 SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 112),
+                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 32),
                     sliver: SliverList.builder(
                         itemCount: results.length,
                         itemBuilder: (context, index) {

@@ -52,7 +52,7 @@ void main() {
   group('EmailService Tests', () {
     test('scanEmails returns 0 when no emails connected', () async {
       when(() => mockPrivacy.isLocalOnlyMode).thenReturn(false);
-      when(() => mockAuth.connectedEmails).thenReturn([]);
+      when(() => mockAuth.accounts()).thenAnswer((_) async => []);
 
       final result = await service.scanEmails();
 
@@ -66,12 +66,13 @@ void main() {
       final result = await service.scanEmails();
 
       expect(result, 0);
-      verifyNever(() => mockAuth.connectedEmails);
+      verifyNever(() => mockAuth.accounts());
     });
 
     test('previewScan returns empty list when no emails connected', () async {
-      when(() => mockAuth.connectedEmails).thenReturn([]);
+      when(() => mockAuth.accounts()).thenAnswer((_) async => []);
 
+      when(() => mockPrivacy.isLocalOnlyMode).thenReturn(false);
       final result = await service.previewScan();
 
       expect(result, isEmpty);

@@ -1,92 +1,84 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../localization/generated/app_localizations.dart';
+import '../../services/auth_service.dart';
+import '../../services/mail_sources.dart';
+import '../providers/email_provider.dart';
+import '../providers/privacy_provider.dart';
+import '../screens/auth/connect_email_screen.dart';
+import 'transaction_card.dart';
 
-class ScanningDialog extends StatelessWidget {
-  const ScanningDialog({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Lottie.network(
-              'https://lottie.host/8e202511-2b62-4f38-bc0c-8433ecbc6f5b/vU6pYvIq4Z.json', // Premium scanning animation
-              height: 200,
-              width: 200,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Analyzing Your Inbox',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'We are locally scanning for receipts and identifying transactions with AI.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 24),
-            const LinearProgressIndicator(),
-          ],
-        ),
-      ),
-    );
+Future<void> runMailScan(BuildContext context, WidgetRef ref,
+    {MailAccount? account, String? sender, bool preview = false}) async {
+  final l = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  if (ref.read(isLocalOnlyModeProvider)) {
+    messenger.showSnackBar(SnackBar(content: Text(l.localOnlyMode)));
+    return;
   }
-}
-
-class SuccessDialog extends StatelessWidget {
-  final int count;
-  const SuccessDialog({super.key, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Lottie.network(
-              'https://lottie.host/8040b2e8-569b-4379-9134-e3ac5e6f3649/v6k6q6p6Vv.json', // Success checkmark
-              height: 150,
-              width: 150,
-              repeat: false,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Scan Complete!',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'We found $count new transactions for you.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 32),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 56),
-              ),
-              child: const Text('Awesome'),
-            ),
-          ],
-        ),
-      ),
-    );
+  try {
+    final accounts = await ref.read(authServiceProvider.future);
+    if (!context.mounted) return;
+    if (accounts.isEmpty) {
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ConnectEmailScreen()));
+      return;
+    }
+    final service = ref.read(emailServiceProvider);
+    final nav = Navigator.of(context, rootNavigator: true);
+    final loading = DialogRoute<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+            canPop: false,
+            child: AlertDialog(
+                title: Text(l.scanningEmails),
+                content: const LinearProgressIndicator())));
+    nav.push(loading);
+    late Widget result;
+    try {
+      if (preview) {
+        final entries = await service.previewScan();
+        if (!context.mounted) return;
+        result = entries.isEmpty
+            ? const Text('No new receipts found.')
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final tx in entries)
+                  ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tx.merchantName),
+                      subtitle: Text(MaterialLocalizations.of(context)
+                          .formatMediumDate(tx.date)),
+                      trailing: Text(money(context, tx.amount, tx.currency))),
+                const Text('Preview only. No transactions were saved.'),
+              ]);
+      } else {
+        final count =
+            await service.scanEmails(account: account, sender: sender);
+        result = Text(count == 0
+            ? 'No new receipts found.'
+            : 'Imported $count ${count == 1 ? 'transaction' : 'transactions'}.');
+      }
+    } finally {
+      if (loading.isActive) nav.removeRoute(loading);
+    }
+    if (context.mounted) {
+      await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+                  scrollable: true,
+                  title: Text(preview ? 'Receipt preview' : l.scanComplete),
+                  content: result,
+                  actions: [
+                    FilledButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child:
+                            Text(MaterialLocalizations.of(ctx).okButtonLabel))
+                  ]));
+    }
+  } catch (e) {
+    if (messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(mailError(e))));
+    }
   }
 }

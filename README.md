@@ -69,13 +69,14 @@ Create an Android upload keystore and store these repository Actions secrets:
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
-- Existing `SECRETS_DART` and `GOOGLE_SERVICES_JSON`
+- `GOOGLE_SERVICES_JSON`
 
 Never commit the keystore or passwords. Back up the keystore securely; losing
 it prevents publishing compatible updates. Create a Git tag matching the
 version in `pubspec.yaml` (without the build suffix), for example
-`v2.0.0-alpha.2.3`. The Android Release workflow builds a signed APK and
-attaches it to a GitHub Release. Users can open that release from Settings and
+`v2.0.0-alpha.2.6`. The Android Release workflow builds a signed APK, verifies
+the welcome screen on three cold launches on Android 16, and attaches the same
+APK to a GitHub Release. Users can open that release from Settings and
 install the APK over the existing app.
 
 **Important migration note:** previous CI APKs were signed with the runner's

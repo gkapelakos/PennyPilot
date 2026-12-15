@@ -9,6 +9,66 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get monthlyBudget => 'Budget mensuel';
+
+  @override
+  String get suggestedCategory => 'Catégorie suggérée';
+
+  @override
+  String get welcomeHeading => 'Où va votre argent ?';
+
+  @override
+  String get welcomeBody =>
+      'Suivez vos dépenses et abonnements sur cet appareil, sans compte.';
+
+  @override
+  String get homeLabel => 'Accueil';
+
+  @override
+  String get activityLabel => 'Activité';
+
+  @override
+  String get billsLabel => 'Abonnements';
+
+  @override
+  String get monthlyNet => 'Solde du mois';
+
+  @override
+  String get emptyMonth => 'Aucune opération ce mois-ci';
+
+  @override
+  String get startLedger =>
+      'Ajoutez un achat, un salaire ou un reçu pour voir vos totaux mensuels.';
+
+  @override
+  String get entryFailed =>
+      'Échec de l’enregistrement. Votre saisie est conservée.';
+
+  @override
+  String get keepCurrency => 'Enregistrement dans la devise choisie';
+
+  @override
+  String get byDay => 'Dépenses par jour';
+
+  @override
+  String get noSpending => 'Aucune dépense ce mois-ci';
+
+  @override
+  String get moreOptions => 'Plus d’options';
+
+  @override
+  String get nextBills => 'Prochains paiements';
+
+  @override
+  String get lastMonth => 'Mois précédent';
+
+  @override
+  String get nextMonth => 'Mois suivant';
+
+  @override
+  String get thisMonth => 'Ce mois-ci';
+
+  @override
   String get safeToday => 'Disponible aujourd’hui';
 
   @override
@@ -164,7 +224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localOnlyModeSubtitle =>
-      'Désactive toutes les connexions externes sauf l’authentification OAuth.';
+      'Suspendre les e-mails, les taux de change et les mises à jour.';
 
   @override
   String get dataManagementSection => 'Gestion des données';

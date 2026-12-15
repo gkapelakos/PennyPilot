@@ -17,9 +17,8 @@ class ReceiptExtractionService {
     required String emailSubject,
     required String emailSender,
     String? emailId,
+    bool preview = false,
   }) async {
-    _logger.info('Extracting receipt from email: $emailSubject');
-
     final result = ExtractionResult();
 
     // 1. Try Deterministic Extraction (Regex-based)
@@ -30,6 +29,7 @@ class ReceiptExtractionService {
 
     final amountExtraction = _extractAmounts(emailBody, emailSubject);
     result.totalAmount = amountExtraction.total;
+    result.currency = amountExtraction.currency;
     result.subtotalAmount = amountExtraction.subtotal;
     result.taxAmount = amountExtraction.tax;
     result.discountAmount = amountExtraction.discount;
@@ -58,8 +58,8 @@ class ReceiptExtractionService {
     }
 
     // Normalize merchant name
-    result.merchantName =
-        await _merchantService.normalizeMerchantName(result.rawMerchantName);
+    result.merchantName = await _merchantService
+        .normalizeMerchantName(result.rawMerchantName, recordUsage: !preview);
 
     // Calculate overall confidence
     result.overallConfidence = _calculateOverallConfidence(
@@ -91,6 +91,7 @@ class ReceiptExtractionService {
 
     final amountExtraction = _extractAmounts(ocrText, '');
     result.totalAmount = amountExtraction.total;
+    result.currency = amountExtraction.currency;
     result.subtotalAmount = amountExtraction.subtotal;
     result.taxAmount = amountExtraction.tax;
     result.amountConfidence = amountExtraction.confidence;
@@ -167,7 +168,14 @@ class ReceiptExtractionService {
   /// Extract merchant name from email
   MerchantExtraction _extractMerchant(
       String subject, String sender, String body) {
-    final senderLower = sender.toLowerCase();
+    final senderLower =
+        sender.toLowerCase().split('@').last.split('>').first.trim();
+    if ((senderLower == 'uber.com' || senderLower.endsWith('.uber.com')) &&
+        RegExp(r'uber\s*eats', caseSensitive: false)
+            .hasMatch('$sender $subject')) {
+      return MerchantExtraction(
+          name: 'Uber Eats', confidence: ConfidenceLevel.high);
+    }
 
     // 1. Check for known "Trust List" domains
     final trustList = {
@@ -219,7 +227,9 @@ class ReceiptExtractionService {
     };
 
     for (final entry in trustList.entries) {
-      if (senderLower.contains(entry.key)) {
+      if (senderLower == entry.key ||
+          senderLower.endsWith('.${entry.key}') ||
+          senderLower.split('.').contains(entry.key)) {
         return MerchantExtraction(
           name: entry.value,
           confidence: ConfidenceLevel.high,
@@ -313,81 +323,31 @@ class ReceiptExtractionService {
   AmountExtraction _extractAmounts(String body, String subject) {
     final extraction = AmountExtraction();
 
-    // Support for multiple currencies: $, €, £, or currency codes like USD, EUR, GBP
-    const currencyPattern =
-        r'(?:\$|€|£|USD|EUR|GBP|total\s*(?:amount)?\D{0,3})';
-    const amountValPattern = r'([0-9,]+\.[0-9]{2})';
-
-    // 1. Look for total amount in body with broader patterns
-    final totalPatterns = [
-      RegExp('$currencyPattern\\s*$amountValPattern', caseSensitive: false),
-      RegExp(r'total:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(r'amount:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(r'grand total:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(r'order total:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(r'charged:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(
-          r'total\s+(?:due|paid|amount):?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-      RegExp(r'summary\s+total:?\s*(?:\$|€|£)?\s*([0-9,]+\.[0-9]{2})',
-          caseSensitive: false),
-    ];
-
-    double bestTotal = 0.0;
-
-    // Check subject first as it's often high signal
-    final subjectAmount =
-        RegExp(r'(?:\$|€|£)\s*([0-9,]+\.[0-9]{2})').firstMatch(subject);
-    if (subjectAmount != null) {
-      bestTotal = _parseAmount(subjectAmount.group(1)!);
-      extraction.confidence = ConfidenceLevel.medium;
-    }
-
-    for (var pattern in totalPatterns) {
-      final matches = pattern.allMatches(body);
-      if (matches.isNotEmpty) {
-        // Take the LAST match for "Total" usually, as it appears near the bottom
-        final lastMatch = matches.last;
-        final val = _parseAmount(lastMatch.group(1)!);
-        if (val > 0) {
-          extraction.total = val;
-          extraction.confidence = ConfidenceLevel.high;
-          break;
-        }
-      }
-    }
-
-    if (extraction.total == 0 && bestTotal > 0) {
-      extraction.total = bestTotal;
-    }
-
-    // 2. Heuristic: Look for the LARGEST amount in the body if it's near "Total" or at bottom
-    if (extraction.total == 0) {
-      final allAmounts = RegExp(
-              r'(?:\$|€|£)\s*([0-9,]+\.[0-9]{2})|([0-9,]+\.[0-9]{2})\s*(?:\$|€|£|USD|EUR|GBP)')
-          .allMatches(body);
-      if (allAmounts.isNotEmpty) {
-        double maxAmount = 0;
-        for (var m in allAmounts) {
-          final amtStr = m.group(1) ?? m.group(2);
-          if (amtStr != null) {
-            final amt = _parseAmount(amtStr);
-            if (amt > maxAmount) maxAmount = amt;
-          }
-        }
-
-        if (maxAmount > 0 &&
-            (body.toLowerCase().contains('total') ||
-                subject.toLowerCase().contains('receipt'))) {
-          extraction.total = maxAmount;
-          extraction.confidence = ConfidenceLevel.medium;
-        }
-      }
+    const value = r'(\d{1,3}(?:[., ]\d{3})+[.,]\d{2}|\d+[.,]\d{2})(?!\d)';
+    const symbol = r'(\$|€|£|USD|EUR|GBP|CAD|AUD|CHF)';
+    const label =
+        r'(?:\b(?:grand total|total(?: due| paid| amount)?|charged|amount(?: paid| due)?|gesamt(?:betrag)?)|σύνολο)\s*[:=-]?\s*';
+    final labeled =
+        RegExp('$label$symbol?\\s*$value\\s*$symbol?', caseSensitive: false);
+    final price =
+        RegExp('$symbol\\s*$value|$value\\s*$symbol', caseSensitive: false);
+    final total = labeled.allMatches(body).lastOrNull;
+    final fallback = price.firstMatch(subject) ??
+        (RegExp('receipt|payment|invoice', caseSensitive: false)
+                .hasMatch(subject)
+            ? price.firstMatch(body)
+            : null);
+    if (total != null || fallback != null) {
+      final amount = total?[2] ?? fallback?[2] ?? fallback![3]!;
+      final code = (total == null
+              ? (fallback?[1] ?? fallback?[4])
+              : (total[1] ?? total[3]))
+          ?.toUpperCase();
+      extraction.currency =
+          const {r'$': 'USD', '€': 'EUR', '£': 'GBP'}[code] ?? code;
+      extraction.total = _parseAmount(amount);
+      extraction.confidence =
+          total == null ? ConfidenceLevel.medium : ConfidenceLevel.high;
     }
 
     // Look for subtotal/tax/discount/tip
@@ -509,7 +469,12 @@ class ReceiptExtractionService {
 
   /// Parse amount string to double
   double _parseAmount(String amount) {
-    final cleaned = amount.replaceAll(',', '').replaceAll('\$', '');
+    final decimal =
+        amount.lastIndexOf(',') > amount.lastIndexOf('.') ? ',' : '.';
+    final cleaned = amount
+        .replaceAll(' ', '')
+        .replaceAll(decimal == ',' ? '.' : ',', '')
+        .replaceAll(',', '.');
     return double.tryParse(cleaned) ?? 0.0;
   }
 
@@ -634,6 +599,7 @@ class ReceiptExtractionService {
 class ExtractionResult {
   String merchantName = '';
   String rawMerchantName = '';
+  String? currency;
   double totalAmount = 0.0;
   double? subtotalAmount;
   double? taxAmount;
@@ -664,6 +630,7 @@ class MerchantExtraction {
 }
 
 class AmountExtraction {
+  String? currency;
   double total = 0.0;
   double? subtotal;
   double? tax;
