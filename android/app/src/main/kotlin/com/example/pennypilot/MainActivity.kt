@@ -25,6 +25,16 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pennypilot/home")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "publish" -> {
+                        WalletWidget.publish(this, call.arguments() ?: emptyMap())
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pennypilot/receipt_ocr")
             .setMethodCallHandler { call, result ->
                 val path = call.argument<String>("path")
