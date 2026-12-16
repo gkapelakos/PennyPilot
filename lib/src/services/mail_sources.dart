@@ -36,11 +36,12 @@ String mailError(Object e) => e is MailFailure
     : 'Could not access mail. Check your connection and reconnect the account.';
 
 class GmailConsentRequired extends MailFailure {
-  const GmailConsentRequired():super('Reconnect Gmail and grant read access.');
+  const GmailConsentRequired()
+      : super('Reconnect Gmail and grant read access.');
 }
 
 Uint8List? validPdf(Uint8List? bytes) {
-  if(bytes == null || bytes.length < 5 || bytes.length > 3000000) return null;
+  if (bytes == null || bytes.length < 5 || bytes.length > 3000000) return null;
   return String.fromCharCodes(bytes.take(5)) == '%PDF-' ? bytes : null;
 }
 
@@ -50,7 +51,7 @@ class ReceiptMail {
   final DateTime date;
   final String? messageId;
   const ReceiptMail(this.id, this.sender, this.subject, this.body, this.date,
-      {this.messageId,this.pdf});
+      {this.messageId, this.pdf});
   // Gmail API IDs and IMAP UIDs differ. The MIME identifier survives a switch.
   String get stableId => messageId == null || messageId!.trim().isEmpty
       ? id
@@ -71,9 +72,18 @@ class ReceiptMail {
             ? htmlBody
             : body,
         message.decodeDate()?.toLocal() ?? DateTime.now(),
-        pdf: message.allPartsFlat.where((part)=>part.mediaType.sub == imap.MediaSubtype.applicationPdf)
-          .map((part){try{return validPdf(part.decodeContentBinary());} on FormatException {return null;}})
-          .whereType<Uint8List>().firstOrNull,
+        pdf: message.allPartsFlat
+            .where((part) =>
+                part.mediaType.sub == imap.MediaSubtype.applicationPdf)
+            .map((part) {
+              try {
+                return validPdf(part.decodeContentBinary());
+              } on FormatException {
+                return null;
+              }
+            })
+            .whereType<Uint8List>()
+            .firstOrNull,
         messageId: message.getHeaderValue('message-id'));
   }
 
@@ -143,7 +153,8 @@ class MailApi {
     if (response.statusCode == 401 && retry) return _get(uri, retry: false);
     if (response.statusCode == 403 && provider == MailProvider.gmail) {
       final body = utf8.decode(response.bodyBytes, allowMalformed: true);
-      if(body.contains('ACCESS_TOKEN_SCOPE_INSUFFICIENT') || body.contains('insufficientPermissions')){
+      if (body.contains('ACCESS_TOKEN_SCOPE_INSUFFICIENT') ||
+          body.contains('insufficientPermissions')) {
         throw const GmailConsentRequired();
       }
       if (body.contains('accessNotConfigured') ||
@@ -221,12 +232,19 @@ class MailApi {
 
   Future<Uint8List?> _attachment(String id) async {
     final path = '/v1.0/me/messages/${Uri.encodeComponent(id)}/attachments';
-    final list = await _get(Uri.https(_host,path,{r'$select':'id,contentType,size',r'$top':'10'}));
-    for(final a in list['value'] as List){
-      if(a['contentType'] != 'application/pdf' || (a['size'] as int) > 3000000) continue;
-      final file=await _get(Uri.https(_host,'$path/${Uri.encodeComponent(a['id'] as String)}'));
-      final raw=file['contentBytes'];
-      if(raw is String && raw.length<=4000000) return validPdf(base64Decode(raw));
+    final list = await _get(Uri.https(
+        _host, path, {r'$select': 'id,contentType,size', r'$top': '10'}));
+    for (final a in list['value'] as List) {
+      if (a['contentType'] != 'application/pdf' ||
+          (a['size'] as int) > 3000000) {
+        continue;
+      }
+      final file = await _get(
+          Uri.https(_host, '$path/${Uri.encodeComponent(a['id'] as String)}'));
+      final raw = file['contentBytes'];
+      if (raw is String && raw.length <= 4000000) {
+        return validPdf(base64Decode(raw));
+      }
     }
     return null;
   }
@@ -247,10 +265,12 @@ class MailApi {
         final address = entry['from']?['emailAddress'];
         final content = entry['body']?['content'] as String? ?? '';
         Uint8List? pdf;
-        if(entry['hasAttachments']==true){
-          try { pdf=await _attachment(entry['id']); }
-          on MailFailure { /* Preserve readable message bodies. */ }
-          on FormatException { /* Invalid attachment. */ }
+        if (entry['hasAttachments'] == true) {
+          try {
+            pdf = await _attachment(entry['id']);
+          } on MailFailure {
+            /* Preserve readable message bodies. */
+          } on FormatException {/* Invalid attachment. */}
         }
         yield ReceiptMail(
             entry['id'],
@@ -259,7 +279,8 @@ class MailApi {
             entry['body']?['contentType'] == 'html'
                 ? ReceiptMail._htmlText(content)
                 : content,
-            DateTime.parse(entry['receivedDateTime']).toLocal(),pdf:pdf);
+            DateTime.parse(entry['receivedDateTime']).toLocal(),
+            pdf: pdf);
         if (--remaining == 0) return;
       }
       final next = result['@odata.nextLink'] as String?;

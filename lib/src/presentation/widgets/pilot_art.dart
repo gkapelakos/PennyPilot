@@ -13,7 +13,10 @@ class PilotWordmark extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: Image.asset('assets/pennypilot_logo.png',
-              width: 44, height: 44, cacheWidth: 144, excludeFromSemantics: true),
+              width: 44,
+              height: 44,
+              cacheWidth: 144,
+              excludeFromSemantics: true),
         ),
         const SizedBox(width: 3),
         Flexible(

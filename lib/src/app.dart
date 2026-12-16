@@ -29,7 +29,8 @@ class PennyPilotApp extends ConsumerWidget {
           darkTheme:
               AppTheme.darkTheme(darkDynamic, isOled: themeState.isOledMode),
           themeMode: themeState.mode,
-          builder: (_, child) => HomePublisher(child: BiometricGate(child: child!)),
+          builder: (_, child) =>
+              HomePublisher(child: BiometricGate(child: child!)),
           routerConfig: router,
           localizationsDelegates: const [
             AppLocalizations.delegate,

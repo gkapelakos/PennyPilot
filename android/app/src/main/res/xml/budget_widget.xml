@@ -2,7 +2,7 @@
     android:minWidth="110dp" android:minHeight="110dp"
     android:targetCellWidth="2" android:targetCellHeight="2"
     android:initialLayout="@layout/pilot_widget"
-    android:previewLayout="@layout/pilot_widget"
+    android:previewLayout="@layout/budget_preview"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"/>

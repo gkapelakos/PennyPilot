@@ -124,7 +124,7 @@ class EmailService {
     if (message.pdf != null && !RegExp(r'\d[.,]\d{2}').hasMatch(body)) {
       try {
         final text = await const MethodChannel('pennypilot/home')
-            .invokeMethod<String>('pdf',message.pdf);
+            .invokeMethod<String>('pdf', message.pdf);
         if (text != null && text.trim().isNotEmpty) body = text;
       } on PlatformException {
         // Keep the text receipt when the attachment cannot be opened.

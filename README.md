@@ -6,15 +6,15 @@ A local-first personal finance app built with Flutter. Runs on-device AI to scan
 
 - **Receipt scanning** — Uses Google ML Kit and MediaPipe to extract merchants, dates, and line items from receipts on-device
 - **Subscription tracking** — Identifies recurring charges and alerts you to price changes
-- **Local-first storage** — All data stays in an Isar database on your device
+- **Local-first storage** — Android uses SQLCipher for both transaction stores with a device-bound key
 - **Biometric lock** — Secured with fingerprint/face authentication
-- **CRDT sync** — P2P synchronization across devices without a central server
+- **Manual sync** — Pair two devices over local Wi-Fi or merge an encrypted ledger file. Only new transactions transfer.
 
 ## Tech stack
 
 - Flutter 3.38+
 - Riverpod for state management
-- Isar + Drift for local storage
+- Drift and Isar collection codecs with SQLCipher on Android
 - Google ML Kit / MediaPipe for OCR
 - TFLite for on-device ML
 

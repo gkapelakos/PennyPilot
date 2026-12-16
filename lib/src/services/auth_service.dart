@@ -34,8 +34,10 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
   ImapMailbox _mailbox(MailProvider p) =>
       imapFactory?.call(p) ?? ImapMailbox(p);
   String _client = outlookClientId;
-  static bool validClient(String id) => RegExp(
-      r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',caseSensitive:false).hasMatch(id);
+  static bool validClient(String id) =>
+      RegExp(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',
+              caseSensitive: false)
+          .hasMatch(id);
   final _appAuth = const FlutterAppAuth();
   SecureStorageService get _storage =>
       ref.read(secureStorageServiceProvider.notifier);
@@ -49,7 +51,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     for (final provider in MailProvider.values) {
       final record = await _storage.readJson(_key(provider));
       if (record != null) {
-        if(provider == MailProvider.outlook) {
+        if (provider == MailProvider.outlook) {
           _client = record['client'] as String? ?? outlookClientId;
         }
         result.add(MailAccount(provider, record['address'],
@@ -70,7 +72,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     _checkOnline();
     final list = await future;
     await _storage.writeJson(_key(account.provider), {
-      if(account.provider == MailProvider.outlook) 'client': _client,
+      if (account.provider == MailProvider.outlook) 'client': _client,
       'address': account.address,
       'sync': account.lastSync?.toIso8601String(),
       if (secret != null) 'secret': secret,
@@ -117,7 +119,9 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
   }
 
   Future<bool> connect(MailProvider provider,
-      {String email = '', String password = '', String clientId = outlookClientId}) async {
+      {String email = '',
+      String password = '',
+      String clientId = outlookClientId}) async {
     _checkOnline();
     final previous =
         (await future).where((a) => a.provider == provider).firstOrNull;
@@ -153,7 +157,8 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
               address = await api.profile();
               await api.checkGmail();
             } on GmailConsentRequired {
-              if(!await _google.requestScopes(GoogleOAuthConfig.gmailReadOnlyScopes)) {
+              if (!await _google
+                  .requestScopes(GoogleOAuthConfig.gmailReadOnlyScopes)) {
                 throw const MailFailure('Gmail read access was declined.');
               }
               await user.clearAuthCache();
@@ -175,7 +180,8 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
           }
         case MailProvider.outlook:
           if (!validClient(clientId)) {
-            throw const MailFailure('Enter the Microsoft application (client) ID.');
+            throw const MailFailure(
+                'Enter the Microsoft application (client) ID.');
           }
           final response = await _appAuth.authorizeAndExchangeCode(
               AuthorizationTokenRequest(clientId, _redirect,
@@ -237,8 +243,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
         final api = MailApi(account.provider, (refresh) async {
           _checkOnline();
           if (access == null || refresh) {
-            final result = await _appAuth.token(TokenRequest(
-                _client, _redirect,
+            final result = await _appAuth.token(TokenRequest(_client, _redirect,
                 serviceConfiguration: _microsoft,
                 refreshToken: refreshToken,
                 scopes: _scopes));
