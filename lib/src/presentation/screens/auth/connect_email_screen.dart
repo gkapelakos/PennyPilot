@@ -44,8 +44,39 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
         }
         return;
       }
+      var clientId = outlookClientId;
+      if (provider == MailProvider.outlook && clientId.isEmpty) {
+        if (!mounted) return;
+        var id = '';
+        final value = await showDialog<String>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+                    scrollable: true,
+                    title: const Text('Connect Outlook'),
+                    content: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Text(
+                          'Use your own Microsoft Entra public application with Mail.Read and User.Read delegated permissions. Register this mobile redirect URI:'),
+                      const SelectableText(
+                          'com.example.pennypilot:/oauthredirect'),
+                      TextField(
+                          onChanged: (value) => id = value.trim(),
+                          decoration: const InputDecoration(
+                              labelText: 'Application (client) ID')),
+                    ]),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text('Cancel')),
+                      FilledButton(
+                          onPressed: () => Navigator.pop(ctx, id),
+                          child: const Text('Sign in'))
+                    ]));
+        if (value == null) return;
+        clientId = value;
+      }
       var credentials = ('', '');
       if (provider == MailProvider.icloud || appPassword) {
+        if (!mounted) return;
         final values = await showDialog<(String, String)>(
             context: context, builder: (_) => _AppPassword(provider));
         if (values == null) return;
@@ -54,7 +85,7 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
       if (!mounted) return;
       setState(() => busy = provider);
       final connected = await auth.connect(provider,
-          email: credentials.$1, password: credentials.$2);
+          email: credentials.$1, password: credentials.$2, clientId: clientId);
       if (connected && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
@@ -127,7 +158,7 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
                                         '${account.address}\n${sync == null ? 'Not scanned yet' : 'Last scan · ${DateFormat.yMMMd(l.localeName).add_jm().format(sync)}'}')
                                     : !configured
                                         ? const Text(
-                                            'Unavailable in this build. Microsoft sign-in needs an app registration.')
+                                            'Tap to use your Microsoft app registration.')
                                         : null,
                                 trailing: busy == provider
                                     ? const SizedBox.square(
@@ -135,9 +166,7 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
                                         child: CircularProgressIndicator(
                                             strokeWidth: 2))
                                     : account == null
-                                        ? configured
-                                            ? const Icon(Icons.add_rounded)
-                                            : null
+                                        ? const Icon(Icons.add_rounded)
                                         : IconButton(
                                             tooltip: 'Disconnect',
                                             onPressed: busy == null
@@ -145,10 +174,7 @@ class _ConnectState extends ConsumerState<ConnectEmailScreen> {
                                                     change(provider, account)
                                                 : null,
                                             icon: const Icon(Icons.link_off)),
-                                onTap: busy == null &&
-                                        account == null &&
-                                        configured &&
-                                        !local
+                                onTap: busy == null && account == null && !local
                                     ? () => change(provider, null)
                                     : null),
                             if (!local && provider == MailProvider.gmail)

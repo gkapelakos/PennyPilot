@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_card" android:gravity="center_vertical"
+    android:paddingHorizontal="14dp" android:paddingVertical="4dp">
+    <TextView android:id="@+id/caption" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/widget_accent"
+        android:text="Safe today" android:textSize="12sp" android:maxLines="1"/>
+    <TextView android:id="@+id/amount" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+        android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
+        android:autoSizeMaxTextSize="32sp" android:text="€32.80" android:textSize="18sp"
+        android:textColor="@color/widget_ink" android:fontFamily="sans-serif-medium"/>
+    <ProgressBar android:id="@+id/meter" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="8dp"
+        android:progressTint="@color/widget_accent" android:progress="61"/>
+    <TextView android:id="@+id/detail" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginBottom="6dp"
+        android:textSize="13sp" android:textColor="@color/widget_ink" android:text="Budget left · €492"/>
+</LinearLayout>

@@ -42,6 +42,7 @@ void main() {
   late Google google;
   late Account user;
   late bool denied;
+  var needsConsent = false;
   late int tokenCalls;
   late SharedPreferences prefs;
   setUp(() async {
@@ -77,6 +78,10 @@ void main() {
                   return http.Response(
                       '{"emailAddress":"test@gmail.com"}', 200);
                 }
+                if (needsConsent) {
+                  return http.Response(
+                      '{"error":"ACCESS_TOKEN_SCOPE_INSUFFICIENT"}', 403);
+                }
                 if (denied) {
                   return http.Response('{"error":"accessNotConfigured"}', 403);
                 }
@@ -91,6 +96,23 @@ void main() {
     addTearDown(c.dispose);
     return c;
   }
+
+  test('Gmail retries after requesting missing read permission', () async {
+    needsConsent = true;
+    addTearDown(() {
+      needsConsent = false;
+    });
+    when(() => user.clearAuthCache()).thenAnswer((_) async {});
+    when(() => google.requestScopes(any())).thenAnswer((_) async {
+      needsConsent = false;
+      return true;
+    });
+    final auth = scope().read(authServiceProvider.notifier);
+    expect(await auth.connect(MailProvider.gmail), isTrue);
+    verify(() => google
+            .requestScopes(['https://www.googleapis.com/auth/gmail.readonly']))
+        .called(1);
+  });
 
   test(
       'A profile without inbox access is rejected. A fresh sign-in restores receipt access after restart',

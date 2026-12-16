@@ -96,7 +96,7 @@ flutter {
     source = "../.."
 }
 
-// Drift's sqlite3 2.x bindings open libsqlite3.so when loading the ledger.
+// The Android ledger and object store share SQLCipher via Dart FFI.
 dependencies {
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
@@ -105,5 +105,6 @@ dependencies {
         implementation("com.google.mlkit:text-recognition-$script:16.0.1")
     }
     implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("eu.simonbinder:sqlite3-native-library:3.52.0")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("net.zetetic:sqlcipher-android:4.10.0")
 }

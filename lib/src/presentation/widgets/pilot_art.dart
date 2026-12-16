@@ -10,8 +10,14 @@ class PilotWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Image.asset('assets/pennypilot_logo.png',
-            width: 44, height: 44, cacheWidth: 144, excludeFromSemantics: true),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset('assets/pennypilot_logo.png',
+              width: 44,
+              height: 44,
+              cacheWidth: 144,
+              excludeFromSemantics: true),
+        ),
         const SizedBox(width: 3),
         Flexible(
             child: Text('PennyPilot',

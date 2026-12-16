@@ -1,3 +1,4 @@
+import '../../widgets/renewal_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/presentation/providers/privacy_provider.dart';
@@ -193,6 +194,8 @@ class PrivacySecurityScreen extends ConsumerWidget {
                         setState(() => isLoading = true);
                         try {
                           await ref.read(backupServiceProvider).nuclearWipe();
+                          ref.read(renewalEnabledProvider.notifier).state =
+                              false;
                           await ref
                               .read(authServiceProvider.notifier)
                               .signOut();

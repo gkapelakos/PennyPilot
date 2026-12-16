@@ -45,7 +45,7 @@ class PrivacyAuditScreen extends ConsumerWidget {
           const ListTile(
               title: Text('Receipts and exports'),
               subtitle: Text(
-                  'Receipt processing runs on your device. Your ledger is stored in the app’s private files. CSV exports are unencrypted and can be read by anyone you share them with.')),
+                  'Receipt processing runs on your device. On Android the ledger uses SQLCipher. Wi-Fi sync is manual and uses a one-time pairing code. CSV exports are unencrypted and can be read by anyone you share them with.')),
         ]));
   }
 }
