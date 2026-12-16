@@ -1,3 +1,4 @@
+import '../../widgets/exchange_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pennypilot/src/presentation/providers/backup_provider.dart';
@@ -21,6 +22,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          const ExchangeCard(),
           Card(
             child: ListTile(
               leading: _isProcessing
