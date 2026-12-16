@@ -33,6 +33,9 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
   final ImapMailbox Function(MailProvider)? imapFactory;
   ImapMailbox _mailbox(MailProvider p) =>
       imapFactory?.call(p) ?? ImapMailbox(p);
+  String _client = outlookClientId;
+  static bool validClient(String id) => RegExp(
+      r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$',caseSensitive:false).hasMatch(id);
   final _appAuth = const FlutterAppAuth();
   SecureStorageService get _storage =>
       ref.read(secureStorageServiceProvider.notifier);
@@ -46,6 +49,9 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     for (final provider in MailProvider.values) {
       final record = await _storage.readJson(_key(provider));
       if (record != null) {
+        if(provider == MailProvider.outlook) {
+          _client = record['client'] as String? ?? outlookClientId;
+        }
         result.add(MailAccount(provider, record['address'],
             DateTime.tryParse(record['sync'] ?? '')));
       }
@@ -64,6 +70,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
     _checkOnline();
     final list = await future;
     await _storage.writeJson(_key(account.provider), {
+      if(account.provider == MailProvider.outlook) 'client': _client,
       'address': account.address,
       'sync': account.lastSync?.toIso8601String(),
       if (secret != null) 'secret': secret,
@@ -110,7 +117,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
   }
 
   Future<bool> connect(MailProvider provider,
-      {String email = '', String password = ''}) async {
+      {String email = '', String password = '', String clientId = outlookClientId}) async {
     _checkOnline();
     final previous =
         (await future).where((a) => a.provider == provider).firstOrNull;
@@ -141,22 +148,37 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
           if (user == null) return false;
           final api = _gmail(user);
           try {
-            final address = await api.profile();
+            String address;
+            try {
+              address = await api.profile();
+              await api.checkGmail();
+            } on GmailConsentRequired {
+              if(!await _google.requestScopes(GoogleOAuthConfig.gmailReadOnlyScopes)) {
+                throw const MailFailure('Gmail read access was declined.');
+              }
+              await user.clearAuthCache();
+              final retry = _gmail(user);
+              try {
+                address = await retry.profile();
+                await retry.checkGmail();
+              } finally {
+                retry.close();
+              }
+            }
             if (address.toLowerCase() != user.email.toLowerCase()) {
               throw _reconnect;
             }
-            await api.checkGmail();
             await _save(MailAccount(provider, user.email,
                 previous?.address == user.email ? previous?.lastSync : null));
           } finally {
             api.close();
           }
         case MailProvider.outlook:
-          if (outlookClientId.isEmpty) {
-            throw const MailFailure('Outlook is unavailable in this build.');
+          if (!validClient(clientId)) {
+            throw const MailFailure('Enter the Microsoft application (client) ID.');
           }
           final response = await _appAuth.authorizeAndExchangeCode(
-              AuthorizationTokenRequest(outlookClientId, _redirect,
+              AuthorizationTokenRequest(clientId, _redirect,
                   serviceConfiguration: _microsoft,
                   scopes: _scopes,
                   promptValues: ['select_account']));
@@ -164,6 +186,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
               (_) async => response.accessToken ?? (throw _reconnect));
           try {
             final address = await api.profile();
+            _client = clientId;
             await _save(MailAccount(provider, address),
                 secret: response.refreshToken ?? (throw _reconnect));
           } finally {
@@ -206,7 +229,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
           api.close();
         }
       case MailProvider.outlook:
-        if (outlookClientId.isEmpty) {
+        if (!validClient(_client)) {
           throw const MailFailure('Outlook is unavailable in this build.');
         }
         String? access;
@@ -215,7 +238,7 @@ class AuthService extends AsyncNotifier<List<MailAccount>> {
           _checkOnline();
           if (access == null || refresh) {
             final result = await _appAuth.token(TokenRequest(
-                outlookClientId, _redirect,
+                _client, _redirect,
                 serviceConfiguration: _microsoft,
                 refreshToken: refreshToken,
                 scopes: _scopes));

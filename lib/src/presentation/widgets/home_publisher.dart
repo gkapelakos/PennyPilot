@@ -1,3 +1,4 @@
+import 'renewal_settings.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -79,6 +80,7 @@ class _HomePublisherState extends ConsumerState<HomePublisher> with WidgetsBindi
   @override
   Widget build(BuildContext context){
     if(kIsWeb || defaultTargetPlatform != TargetPlatform.android) return widget.child;
+    ref.watch(renewalScheduler);
     final app = ref.watch(appStateProvider);
     if(!app.hasCompletedOnboarding || ref.watch(isBiometricEnabledProvider) ||
        ref.watch(isSensitiveDataMaskedProvider)){

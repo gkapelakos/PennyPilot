@@ -21,6 +21,16 @@ import java.io.File
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterFragmentActivity() {
+    private var permissionResult: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 741) {
+            permissionResult?.success(Renewals.allowed(this))
+            permissionResult = null
+        }
+    }
+
     private val worker = Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -28,6 +38,25 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pennypilot/home")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "pdf" -> {
+                        val bytes = call.arguments as ByteArray
+                        worker.execute {
+                            val text = runCatching { readPdf(this, bytes) }.getOrNull()
+                            runOnUiThread { result.success(text) }
+                        }
+                    }
+                    "permission" -> {
+                        if (Renewals.allowed(this)) result.success(true)
+                        else if (permissionResult != null) result.success(false)
+                        else {
+                            permissionResult = result
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 741)
+                        }
+                    }
+                    "renewals" -> {
+                        Renewals.schedule(this, (call.arguments<List<String>>() ?: emptyList()).toSet())
+                        result.success(null)
+                    }
                     "publish" -> {
                         WalletWidget.publish(this, call.arguments() ?: emptyMap())
                         result.success(null)

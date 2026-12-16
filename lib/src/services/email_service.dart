@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:isar_community/isar.dart';
 import '../data/models/email_sender_preference_model.dart';
 import '../data/models/receipt_line_item_model.dart';
@@ -119,8 +120,20 @@ class EmailService {
         (await _preference(address))?.scanEnabled == false) {
       return null;
     }
+    var body = message.body;
+    if (message.pdf != null && !RegExp(r'\d[.,]\d{2}').hasMatch(body)) {
+      try {
+        final text = await const MethodChannel('pennypilot/home')
+            .invokeMethod<String>('pdf',message.pdf);
+        if (text != null && text.trim().isNotEmpty) body = text;
+      } on PlatformException {
+        // Keep the text receipt when the attachment cannot be opened.
+      } on MissingPluginException {
+        // Only Android provides the PDF renderer.
+      }
+    }
     final data = await _receipts.extractReceiptData(
-        emailBody: message.body,
+        emailBody: body,
         emailSubject: message.subject,
         emailSender: message.sender,
         emailId: id,

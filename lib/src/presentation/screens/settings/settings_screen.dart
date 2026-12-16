@@ -1,3 +1,4 @@
+import '../../widgets/renewal_settings.dart';
 import '../../providers/privacy_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../widgets/choice_field.dart';
@@ -145,6 +146,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: [
                 _settingsSectionHeader(context, l10n.appearance),
                 _appearanceSection(context, l10n),
+                const RenewalSettings(),
                 const SizedBox(height: 24),
                 _settingsSectionHeader(context, l10n.accounts),
                 _groupWrapper(
