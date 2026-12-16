@@ -1,6 +1,11 @@
 name: Android Release
 
 on:
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
   push:
     tags:
       - 'v*'
@@ -9,6 +14,7 @@ permissions:
   contents: read
 
 env:
+  RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
   OUTLOOK_CLIENT_ID: ${{ vars.OUTLOOK_CLIENT_ID }}
 
 jobs:
@@ -57,10 +63,23 @@ jobs:
           test -n "$GOOGLE_SERVICES_JSON" || (echo "Missing GOOGLE_SERVICES_JSON repository secret" && exit 1)
           echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
+      - name: Check Android OAuth registration
+        run: python3 tool/check_google_client.py
+
       - name: Verify release tag matches app version
         run: |
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9.-]*$ ]]
+            if git ls-remote --exit-code origin "refs/tags/$RELEASE_TAG"; then
+              echo "The release tag already exists"
+              exit 1
+            else
+              test "$?" = 2
+            fi
+          fi
           APP_VERSION=$(sed -n "s/^version: *//p" pubspec.yaml | cut -d+ -f1)
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          test -s "docs/releases/$RELEASE_TAG.md" || (echo "Add release notes for $RELEASE_TAG" && exit 1)
+          TAG_VERSION="${RELEASE_TAG#v}"
           test "$APP_VERSION" = "$TAG_VERSION" || (echo "Tag $TAG_VERSION does not match pubspec version $APP_VERSION" && exit 1)
 
       - name: Build signed Android APK
@@ -82,6 +101,8 @@ jobs:
   launch:
     needs: build
     uses: ./.github/workflows/android-launch.yml
+    with:
+      upgrade: true
 
   publish:
     needs: launch
@@ -89,23 +110,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
       - uses: actions/download-artifact@v4
         with:
           name: pennypilot-7mb-apk
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
-          body: |
-            PennyPilot now opens to a monthly overview with tappable income and
-            expenses. Add purchases offline, browse your bills, and tap a day
-            in Insights to see where you spent money.
-
-            Verified the update from alpha.2.6 on Android 16, including saving
-            a purchase and finding it after a cold restart.
-
-            **Existing installations** — Android may reject updates over older APKs
-            signed with temporary keys. If this happens, keep the old installation
-            and its storage intact. Uninstalling or clearing storage deletes local data.
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: PennyPilot ${{ env.RELEASE_TAG }}
+          generate_release_notes: false
+          body_path: docs/releases/${{ env.RELEASE_TAG }}.md
           files: app-arm64-v8a-release.apk
           fail_on_unmatched_files: true

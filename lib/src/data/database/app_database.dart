@@ -1,3 +1,4 @@
+import '../local/vault.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
@@ -72,6 +73,9 @@ class AppDatabase extends _$AppDatabase {
       final legacy =
           sqlite.sqlite3.open(source.path, mode: sqlite.OpenMode.readOnly);
       try {
+        if (Platform.isAndroid) {
+          Vault.unlock(legacy, await Vault.key(folder.path));
+        }
         final rows = legacy.select('SELECT vendor, amount, date FROM receipts');
         await transaction(() async {
           for (final row in rows) {
@@ -143,6 +147,20 @@ LazyDatabase _openConnection() {
     final v2File = File(p.join(dbFolder.path, 'pennypilot_v2.db'));
     final v1File = File(p.join(dbFolder.path, 'pennypilot.sqlite'));
 
+    if (Platform.isAndroid) {
+      final key = await Vault.key(dbFolder.path);
+      for (final file in [
+        v2File,
+        v1File,
+        File(p.join(dbFolder.path, 'pennypilot.db'))
+      ]) {
+        Vault.migrate(file, key);
+      }
+      if (!await v2File.exists() && await v1File.exists()) {
+        await v1File.copy(v2File.path);
+      }
+      return NativeDatabase(v2File, setup: (db) => Vault.unlock(db, key));
+    }
     // Move from v1 drift file to v2 if necessary, or just use the same file renaming logic
     if (!await v2File.exists() && await v1File.exists()) {
       await v1File.copy(v2File.path);

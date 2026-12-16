@@ -1,5 +1,10 @@
 name: Android 16 launch test
-on: workflow_call
+on:
+  workflow_call:
+    inputs:
+      upgrade:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -34,14 +39,19 @@ jobs:
           adb shell getprop ro.product.cpu.abilist
           adb shell getconf PAGE_SIZE
       - name: Install the signed baseline before testing an update
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: inputs.upgrade
         run: |
-          curl -fsSL --retry 3 "https://github.com/gkapelakos/PennyPilot/releases/download/v2.0.0-alpha.2.6/app-arm64-v8a-release.apk" -o baseline.apk
-          echo "a581cb51cbe1129e79a141918df0a54ddec75e14e53407859c4990cae6664b28  baseline.apk" | sha256sum --check
+          curl -fsSL --retry 3 "https://github.com/gkapelakos/PennyPilot/releases/download/v2.0.0-alpha.2.7/app-arm64-v8a-release.apk" -o baseline.apk
+          echo "5177f3e933f01e88d454f3a18d4f5e4d0f221404a24c52525b422631fd403d04  baseline.apk" | sha256sum --check
           adb install baseline.apk
-      - name: Verify the welcome screen on first launch and two restarts
+          adb shell am start -W -n com.example.pennypilot/.MainActivity
+          python3 tool/android_smoke.py --seed
+          echo "UPGRADE_TEST=true" >> "$GITHUB_ENV"
+      - name: Verify first launch and two restarts
         run: |
           pkg=com.example.pennypilot
+          expected="Get Started"
+          if [[ "${UPGRADE_TEST:-}" == true ]]; then expected="CornerMarket"; fi
           adb install -r app-arm64-v8a-release.apk
           for attempt in 1 2 3; do
             adb shell am force-stop "$pkg"
@@ -51,15 +61,15 @@ jobs:
               sleep 2
               adb shell pidof "$pkg" || break
               adb exec-out uiautomator dump /dev/tty > ui.xml || continue
-              grep -q 'Get Started' ui.xml && break
+              grep -q "$expected" ui.xml && break
             done
             sleep 5
             adb exec-out screencap -p > "launch-$attempt.png"
             adb shell pidof "$pkg"
             adb exec-out uiautomator dump /dev/tty > ui.xml
             grep -q "package=\"$pkg\"" ui.xml
-            grep -q 'Get Started' ui.xml
-            echo "Welcome screen verified on launch $attempt"
+            grep -q "$expected" ui.xml
+            echo "$expected verified on launch $attempt"
           done
       - name: Record a purchase and verify it after a restart
         run: python3 tool/android_smoke.py
@@ -67,7 +77,7 @@ jobs:
         if: failure()
         run: |
           adb logcat -b crash -d || true
-          adb logcat -d -s flutter AndroidRuntime | tail -100 || true
+          adb logcat -d -s flutter ReceiptOCR MLKit | tail -100 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

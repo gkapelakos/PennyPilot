@@ -74,6 +74,7 @@ class AppStateNotifier extends StateNotifier<AppState> {
 
   /// Factory reset - clears all app state
   Future<void> factoryResetAppState() async {
+    await prefs.remove('renewalAlerts');
     await prefs.remove('hasCompletedOnboarding');
     await prefs.remove('hasSelectedLanguage');
     await prefs.remove('lastAppVersion');

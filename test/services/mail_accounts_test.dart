@@ -71,8 +71,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('sample@icloud.com'), findsOneWidget);
     if (outlookClientId.isEmpty) {
-      expect(find.textContaining('Unavailable in this build'), findsOneWidget);
+      expect(find.textContaining('Tap to use your Microsoft app registration'),
+          findsOneWidget);
     }
+    await tester.ensureVisible(find.byTooltip('Disconnect'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Disconnect'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Disconnect'));

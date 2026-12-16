@@ -1,0 +1,6 @@
+<resources>
+    <color name="widget_bg">#D8F2E5</color>
+    <color name="widget_ink">#103D32</color>
+    <color name="widget_accent">#006545</color>
+    <string name="widget_open">Tap to open</string>
+</resources>

@@ -13,6 +13,7 @@ class SecureStorageService extends _$SecureStorageService {
     _storage = const FlutterSecureStorage(
       aOptions: AndroidOptions(
         encryptedSharedPreferences: true,
+        sharedPreferencesName: 'FlutterSecureStorage',
       ),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock,

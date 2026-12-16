@@ -1,3 +1,4 @@
+import 'presentation/widgets/home_publisher.dart';
 import 'presentation/widgets/biometric_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +29,8 @@ class PennyPilotApp extends ConsumerWidget {
           darkTheme:
               AppTheme.darkTheme(darkDynamic, isOled: themeState.isOledMode),
           themeMode: themeState.mode,
-          builder: (_, child) => BiometricGate(child: child!),
+          builder: (_, child) =>
+              HomePublisher(child: BiometricGate(child: child!)),
           routerConfig: router,
           localizationsDelegates: const [
             AppLocalizations.delegate,
